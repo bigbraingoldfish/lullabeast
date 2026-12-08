@@ -1,0 +1,80 @@
+{"claim": "L2-idea-to-app", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L2-team", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L2-gates", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L2-stuck", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L2-openclaw", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L2-dashboard", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-idea-prd", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-roadmap", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-plan", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-next-phase", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-gate-per-step", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-fail-context", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-branch-merge", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-escalate", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-commands", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-webhook", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-launch", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-queue", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-metrics", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-token", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-doctor", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-silence", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-execute", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-review", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-one-orchestrator", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-doctor", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-heartbeat", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-dashboard-page", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-ui-server", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-agents", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-skill-library", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-skill-manager", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-orchestrator", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-phase-resolver", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-planner-gate", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-executor-gate", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-reviewer-gate", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-gate-utils", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-sentinel-poller", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-webhook-client", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L4-plugin", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-sk-mapping", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-pr-header", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-pr-safe-id", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-pr-output", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-rg-artifacts", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-rg-visual", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-rg-reject", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-rg-contract", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-eg-order", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-eg-status", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-eg-tests", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-eg-deletions", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-eg-vite", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-eg-traversal", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-ut-error-code", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-wh-post", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-pl-done", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-or-reviewer-gate-crash", "verdict": "true", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-plugin", "verdict": "unsure", "text": "The plugin only writes done if the agent didn't do it itself. So it's correct, but it's worded a little inaccurately.", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-three-tries", "verdict": "unsure", "text": "All agents get 3 tries, but depending on the rejection type the reviewer might get more attempts that are only granted in certain situations.", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-skills", "verdict": "unsure", "text": "True, unless that phase type is not covered; then the agent runs with defaults only.", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-rg-routing", "verdict": "unsure", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-rg-evidence", "verdict": "unsure", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-eg-warnings", "verdict": "unsure", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-eg-fail-closed", "verdict": "unsure", "by": "X", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-three-tries", "text": "Reworded after X's note. The reviewer has three more counters besides its three passes: missing artifacts, incomplete review and unreadable review. Waiting for X to accept.", "by": "Fable (P1)", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-plugin", "text": "Reworded after X's note. The agents' instructions tell each agent to write the done file last; the plugin writes it only if it is absent. Waiting for X to accept.", "by": "Fable (P1)", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-skills", "text": "Reworded after X's note. An unlisted prefix, a missing skill file or skills switched off all leave the agent with an empty skills folder. Waiting for X to accept.", "by": "Fable (P1)", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L3-token", "text": "X judged the old sentence true. Reading the code for the plain-English line found two exceptions, now in the sentence: no token set lets the same machine in, and three paths skip the check. Waiting for X to accept.", "by": "Fable (P1)", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-rg-routing", "text": "Checked against the code. Reworded: routing follows reviewer_retries plus one, a silent reviewer uses a pass, and any execution reset zeroes the count.", "by": "Fable (P1)", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-rg-evidence", "text": "Checked against the code. Reworded: only on phases with a behavioural block, the file must exist inside the project, and a failure re-asks the reviewer.", "by": "Fable (P1)", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-eg-warnings", "text": "Checked against the code. Reworded: the file is written only on a pass with warnings, and nothing hands it to the reviewer except the reviewer's own instructions.", "by": "Fable (P1)", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-eg-fail-closed", "text": "Checked against the code: true as written.", "by": "Fable (P1)", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L5-rg-visual", "text": "X judged the old sentence true. Added the exception: ids listed in AUTODEV_VISUAL_PHASE_RAW_IDS are visual too.", "by": "Fable (P1)", "on": "2026-11-25", "commit": "06ee88e"}
+{"claim": "L1-pitch", "verdict": "true", "by": "X", "on": "2026-12-07", "commit": "06ee88e"}
+{"claim": "L3-three-tries", "verdict": "true", "by": "X", "on": "2026-12-07", "commit": "06ee88e"}
+{"claim": "L3-plugin", "verdict": "true", "by": "X", "on": "2026-12-07", "commit": "06ee88e"}
+{"claim": "L3-skills", "verdict": "true", "by": "X", "on": "2026-12-07", "commit": "06ee88e"}
+{"claim": "L3-token", "verdict": "true", "by": "X", "on": "2026-12-07", "commit": "06ee88e"}

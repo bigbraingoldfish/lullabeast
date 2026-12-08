@@ -1,0 +1,1823 @@
+{
+ "version": 2,
+ "project": "Lullabeast",
+ "commit": "06ee88e59fab1a0e59f2c82ce10d1cbe939c8530",
+ "fingerprint": {
+  "algo": "sha256-16/ast-canon-1",
+  "python": "3.13",
+  "tree_sitter": {
+   "tree-sitter": "0.27.0",
+   "tree-sitter-typescript": "0.23.2",
+   "tree-sitter-javascript": "0.25.0"
+  }
+ },
+ "claims": {
+  "L0-magic": {
+   "text": "38e3f8dda30bc9c1",
+   "anchors": {},
+   "by": "X (his own words, P1 prompt of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L1-pitch": {
+   "text": "c3ee65c865f05833",
+   "anchors": {},
+   "by": "X (his own words, P1 prompt of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L2-dashboard": {
+   "text": "a883002fd7f0d331",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L2-gates": {
+   "text": "b27c49f55b74f48f",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L2-idea-to-app": {
+   "text": "fb7925a82facbc63",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L2-openclaw": {
+   "text": "7bc96a961d598982",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L2-stuck": {
+   "text": "6aa1a81d6f39516b",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L2-team": {
+   "text": "613a035a31f3bb16",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-branch-merge": {
+   "text": "efc498ee5e561f31",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-commands": {
+   "text": "48bdce011c27378c",
+   "anchors": {
+    "ui/server.py::VALID_COMMANDS": {
+     "fp": "b0f70eb69c8024a4",
+     "plain": "Lists the eight commands the dashboard accepts: RETRY, RESET_EXECUTION, RESET_PHASE, RESET_REVIEWER, SKIP, PROCEED, STOP and NUCLEAR_RESET. The command route rejects anything else."
+    },
+    "ui/server.py::post_command": {
+     "fp": "65e3d5a4209e336f",
+     "plain": "Takes a command from the dashboard and writes it to files for the orchestrator to pick up. Rejects unknown commands, and refuses unless the pipeline is waiting for a human or the project is parked in the queue."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-doctor": {
+   "text": "19238f4dd1fad6c5",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-escalate": {
+   "text": "cf0b49a208cd71df",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-execute": {
+   "text": "675535d7cfd736d4",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-fail-context": {
+   "text": "c1ca749ca893ed90",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::Orchestrator.write_failure_context": {
+     "fp": "55dd31697154a406",
+     "plain": "Writes failure_context.json after a gate failure: which agent failed, the attempt number, the gate's error code, test results, and a note telling the next attempt what to fix. Skips if the project folder is missing; write errors are only logged."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-gate-per-step": {
+   "text": "522aefd94447d578",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-idea-prd": {
+   "text": "f3d2e0e3a5dd8014",
+   "anchors": {
+    "ui/server.py::post_ideas_message": {
+     "fp": "18e47bf2bf6a10b3",
+     "plain": "Sends your chat message and recent history to the PRD creator agent, then waits for its reply. Saves the reply and the updated PRD draft in the idea's session, or returns an error if the agent stalls or replies empty."
+    },
+    "ui/server.py::WEBHOOK_AGENT_ID": {
+     "fp": "02f5da07a336b331",
+     "plain": "Sets the agent name to prd-creator. The dashboard server uses it to address the agent when it sends an ideas chat message to OpenClaw."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-launch": {
+   "text": "0b6d0854096248bd",
+   "anchors": {
+    "ui/server.py::post_setup_launch": {
+     "fp": "f2f00cdcf4bff0cf",
+     "plain": "Sets up the project folder, writes a fresh pipeline state, then starts the orchestrator and marks the project active in the queue. Refuses if an orchestrator is already running, and undoes the state write if the start fails."
+    },
+    "ui/server.py::_spawn_orchestrator": {
+     "fp": "47e70d86820ee66f",
+     "plain": "Starts the orchestrator as a separate process for the given project. Reports failure if the script is missing or cannot start or, only when asked to confirm, if it has not taken the pipeline lock within 10 seconds."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-metrics": {
+   "text": "a120ed4484f48fb3",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::Orchestrator._write_canonical_metrics_row": {
+     "fp": "ee61a6953ec8ab0d",
+     "plain": "Builds one metrics row for the finished phase: attempts, duration, and tokens and cost for the planner, executor and reviewer. Replaces any earlier row for that phase in a private history file, then copies the history to the project's metrics.jsonl."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-next-phase": {
+   "text": "7d919b73df27008c",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-one-orchestrator": {
+   "text": "3c6de6caefe90b4c",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-plan": {
+   "text": "cbcb9084aba6f521",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-queue": {
+   "text": "e0824a8746e60406",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::Orchestrator._select_next_queue_project": {
+     "fp": "0491f7b926276462",
+     "plain": "Walks the queue and starts the next eligible project, returning whether one started. If the queue file keeps changing underneath it, it returns false and tries again next cycle instead of escalating."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-review": {
+   "text": "ae8088e1b820b3d9",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-roadmap": {
+   "text": "688bd967f95710e7",
+   "anchors": {
+    "ui/server.py::post_ideas_convert": {
+     "fp": "b68f407e2408911d",
+     "plain": "Sends the saved PRD to the roadmap converter agent and waits for two drafts, a roadmap and a verification document. Stores both only when neither is empty. Refuses if there is no PRD, and returns an error on a timeout."
+    },
+    "ui/server.py::ROADMAP_CONVERTER_AGENT_ID": {
+     "fp": "7cca722174e9d54d",
+     "plain": "Sets the agent name to roadmap-converter. The dashboard server uses it to wake the agent that turns a PRD into a roadmap."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-silence": {
+   "text": "78f345d90e47c035",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-token": {
+   "text": "8b29ef99a67d63a3",
+   "anchors": {
+    "ui/server.py::_TokenAuthMiddleware": {
+     "fp": "3aa72fd7d45959b6",
+     "plain": "Lets a request through only with the access token, sent as a header, cookie, or in the home page address. With no token set, only requests from the same machine pass. Health, static files and escalation replies skip the check."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L3-webhook": {
+   "text": "f638bea2602dd28f",
+   "anchors": {},
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-agents": {
+   "text": "febb44f6b19aa9c6",
+   "anchors": {
+    "exists:autodev/agents/planner/AGENTS.md": {
+     "fp": "exists"
+    },
+    "exists:autodev/agents/executor/AGENTS.md": {
+     "fp": "exists"
+    },
+    "exists:autodev/agents/reviewer/AGENTS.md": {
+     "fp": "exists"
+    },
+    "exists:autodev/agents/escalation/AGENTS.md": {
+     "fp": "exists"
+    },
+    "exists:autodev/agents/prd-creator/AGENTS.md": {
+     "fp": "exists"
+    },
+    "exists:autodev/agents/roadmap-converter/AGENTS.md": {
+     "fp": "exists"
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-billed-costs": {
+   "text": "e4ae65e1539c30c4",
+   "anchors": {
+    "autodev/pipeline/billed_costs.py::classify_message_cost": {
+     "fp": "5c1a8db77b3f97fd",
+     "plain": "For one model reply: its cost, whether that cost is only a list-price estimate, and the OpenRouter id to look up its billed cost later. An OpenRouter total that no longer equals the sum of its parts is already billed."
+    },
+    "autodev/pipeline/billed_costs.py::settle_row": {
+     "fp": "f2c87365be32ee64",
+     "plain": "Returns a copy of a metrics row with each agent's costs replaced by billed costs where they are known, and the row's total and estimated parts added up again."
+    }
+   },
+   "by": "Opus (SZ-5) on brief Z's still-true, run 20261208-060020",
+   "on": "2026-12-08"
+  },
+  "L4-completion-review": {
+   "text": "bfade606585f98e3",
+   "anchors": {
+    "autodev/pipeline/completion_review.py::completion_message": {
+     "fp": "0c7e17718f5e7f3e",
+     "plain": "The reviewer's instructions for the closing pass: read what was built, then write README.md, a CHANGELOG.md entry and completion_report.md, with run steps a newcomer can paste, and finish with the done file."
+    },
+    "autodev/pipeline/completion_review.py::commit_completion_docs": {
+     "fp": "f80b67b9d7a1a8f4",
+     "plain": "Stages whichever of README.md, CHANGELOG.md and completion_report.md exist, one at a time, and commits only those, with the subject \"docs: completion review\"."
+    }
+   },
+   "by": "Opus (SZ-5) on brief Z's still-true, run 20261208-060020",
+   "on": "2026-12-08"
+  },
+  "L4-conversion-prompt": {
+   "text": "4a2304e71c5a530a",
+   "anchors": {
+    "autodev/prompts/prd-to-roadmap-conversion.txt~You are performing a single-shot PRD-to-roadmap conversion": {
+     "fp": "16ac5e3dbcedc52a",
+     "plain": "The first line of the conversion prompt: it tells the agent it is doing one PRD-to-roadmap conversion for Lullabeast, in a single go."
+    },
+    "exists:autodev/skill-library/roadmap-converter/roadmap-generation/SKILL.md": {
+     "fp": "exists"
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L4-dashboard-page": {
+   "text": "e46fc96b77b23fef",
+   "anchors": {
+    "exists:ui/index.html": {
+     "fp": "exists"
+    },
+    "exists:ui/static/react.min.js": {
+     "fp": "exists"
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-docker": {
+   "text": "031947583ddf1b85",
+   "anchors": {
+    "deploy/entrypoint.sh~--owned-openclaw --skip-playwright": {
+     "fp": "fe411f8674350bb5",
+     "plain": "On every boot the container runs the setup script in owned mode, skipping the Playwright step because the image already holds the browser."
+    },
+    "exists:deploy/docker-compose.yml": {
+     "fp": "exists"
+    }
+   },
+   "by": "Opus (SZ-5) on brief Z's still-true, run 20261208-060020",
+   "on": "2026-12-08"
+  },
+  "L4-doctor": {
+   "text": "abd6651d2dd1b3ee",
+   "anchors": {
+    "exists:autodev/installer/doctor.py": {
+     "fp": "exists"
+    },
+    "ui/server.py::get_doctor": {
+     "fp": "7ba293f104ca4d84",
+     "plain": "Runs the read-only health checks with the current configuration and returns the report to the dashboard. It never runs the live check, which would open a real agent session."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-event-log": {
+   "text": "90a73ee083f52d96",
+   "anchors": {
+    "autodev/pipeline/event_log.py::append_pipeline_event": {
+     "fp": "e90a7cc16cf0883e",
+     "plain": "Writes one event as one JSON line at the end of the log, moving the file aside first if it is too big. A write error is printed and ignored, so logging never stops the pipeline."
+    },
+    "autodev/pipeline/event_log.py~DEFAULT_MAX_BYTES = ": {
+     "fp": "70370353855468b3",
+     "plain": "The default size limit: 25 MB, which a setting can change."
+    }
+   },
+   "by": "Opus (SZ-5) on brief Z's still-true, run 20261208-060020",
+   "on": "2026-12-08"
+  },
+  "L4-executor-gate": {
+   "text": "dba01d12437fe47c",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/executor_gate.py~def evaluate_executor(": {
+     "fp": "2d49353f1782c651",
+     "plain": "Returns FAIL unless the executor reports a finished status and all tests passing, keeps every listed file inside the workspace, and declared every deleted file. Missing listed files or planned tests are only warnings, saved to gate_warnings.json for the reviewer."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-gate-utils": {
+   "text": "c8bdffcb877ec1f4",
+   "anchors": {
+    "exists:autodev/pipeline/gate_scripts/utils.py": {
+     "fp": "exists"
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-heartbeat": {
+   "text": "d106003fccfc7606",
+   "anchors": {
+    "autodev/pipeline/heartbeat_cron.py::start_orchestrator": {
+     "fp": "2269b06ad68917d4",
+     "plain": "Starts the orchestrator as a detached background process for the given project, with its output added to the orchestrator log."
+    },
+    "autodev/pipeline/heartbeat_cron.py~def run_heartbeat(": {
+     "fp": "e287a0e6f151ff9f",
+     "plain": "Checks the pipeline lock. If an orchestrator holds it, does nothing. If the lock is free, restarts the orchestrator only when the saved state says work is in progress and the last action was more than three minutes ago."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-installer": {
+   "text": "7c0a8f5b96774073",
+   "anchors": {
+    "install.sh~/14  ": {
+     "fp": "6a73572c5ce3d6ce",
+     "plain": "The titles of the setup script's fourteen steps, from the OS check through registering the agents, the plugin and Playwright, to the summary."
+    },
+    "autodev/installer/register_agent.py::register_autodev_agents": {
+     "fp": "9455bfa9e6efa2a1",
+     "plain": "Adds any of the six Lullabeast agents missing from openclaw.json's agent list and its webhook allow-list, sharing one model, and writes the file back whole. With a dry run it only prints what it would add."
+    },
+    "autodev/config/mcp.json~@playwright/mcp@0.0.40": {
+     "fp": "8537e6dea407226b",
+     "plain": "A standalone config for the Playwright MCP server: npx runs @playwright/mcp 0.0.40 headless. The setup script's optional step 12 writes the same entry into OpenClaw's config itself."
+    }
+   },
+   "by": "Opus (SZ-5) on brief Z's still-true, run 20261208-063630",
+   "on": "2026-12-08"
+  },
+  "L4-mcp-server": {
+   "text": "381fce496e22efc9",
+   "anchors": {
+    "autodev/mcp/dashboard_server.py::call_tool": {
+     "fp": "35d0e7e4a24b93cc",
+     "plain": "Runs one tool call: finds the tool, builds its request, sends it to the dashboard, and returns the status and reply as text. An unknown tool, bad arguments or an unreachable dashboard come back as an error result."
+    },
+    "autodev/mcp/dashboard_server.py::build_http_call": {
+     "fp": "50e328d5386f0a12",
+     "plain": "Turns a tool's arguments into the method, path, query and body of one dashboard request. The free-form tool may only read a plain /api/ path."
+    }
+   },
+   "by": "Opus (SZ-5) on brief Z's still-true, run 20261208-060020",
+   "on": "2026-12-08"
+  },
+  "L4-npm": {
+   "text": "2415f04e6f6625b9",
+   "anchors": {
+    "packaging/npm/package.json~Reserved; release coming soon": {
+     "fp": "ddd0ad9111c35afe",
+     "plain": "The package's description says the name is reserved and a release is coming."
+    }
+   },
+   "by": "Opus (SZ-5) on brief Z's still-true, run 20261208-060020",
+   "on": "2026-12-08"
+  },
+  "L4-orchestrator": {
+   "text": "0e36041c42c0e0ba",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py~class Orchestrator:": {
+     "fp": "2132440791162f04",
+     "plain": "Opens the Orchestrator class, the one object that holds the pipeline's main run loop and its state. A new one starts with no lock held."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-phase-resolver": {
+   "text": "f715cb958d38d6fb",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/phase_resolver.py::validate_and_identify": {
+     "fp": "30720f621f4500a8",
+     "plain": "Finds the roadmap, picks the first phase that is not done or skipped, and writes it to current_phase.json. Prints PIPELINE_COMPLETE when none is left, exits with an error on a missing roadmap or unsafe phase id, and flags blocked phases."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-planner-gate": {
+   "text": "f02d4abf355a70c1",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/planner_gate.py~def evaluate_planner(": {
+     "fp": "60d237ef3248120f",
+     "plain": "Returns PASS only when the planner's output has a non-empty implementation plan, a non-empty test list, and at least one pass criterion with a condition. Otherwise it returns FAIL, recording a validation error code when the structure is wrong."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-plugin": {
+   "text": "4c75d409061c47e5",
+   "anchors": {
+    "autodev/plugin/src/index.ts::register": {
+     "fp": "e05064224c092a62",
+     "plain": "Hooks the plugin into OpenClaw: the end-of-session handler on agent_end, a shape check before an agent's final answer is accepted, the stall-clock hooks, and the forwarder for escalation replies."
+    },
+    "autodev/plugin/src/agent-end-handler.ts::handleAgentEnd": {
+     "fp": "2fdb91491e0e9c44",
+     "plain": "When a session ends: for a pipeline agent, writes that agent's _output.done file holding the session key; for an ideas chat turn, writes that turn's .done file. Each only if missing, and nothing if the folder can't be worked out."
+    }
+   },
+   "by": "Opus (SZ-4, re-anchored to TypeScript symbols; checked against the code at 06ee88e; no auditor run)",
+   "on": "2026-12-07"
+  },
+  "L4-prereqs": {
+   "text": "1241bdb8cae98ab5",
+   "anchors": {
+    "autodev/pipeline/prereq_spec.py::parse_prerequisites": {
+     "fp": "4afa6a797a353653",
+     "plain": "Reads a verification doc's Prerequisites section into lists of tools and settings: names, kinds and purposes. It never reads a file or raises; bad lines are skipped with a warning, and an = assignment is cut out."
+    }
+   },
+   "by": "Opus (SZ-5) on brief Z's still-true, run 20261208-063237",
+   "on": "2026-12-08"
+  },
+  "L4-project-queue": {
+   "text": "86decfed5328398c",
+   "anchors": {
+    "autodev/pipeline/queue_semantics.py::parent_blocks_child": {
+     "fp": "d551e9fa66fd14b0",
+     "plain": "Says whether a child project goes on hold: only when its parent is blocked, escalated, or escalated with your answer waiting."
+    },
+    "autodev/pipeline/queue_semantics.py::mutate_queue": {
+     "fp": "59d29cbc9ec9eceb",
+     "plain": "Reads the queue file, applies one change, and writes it only if nobody else wrote since the read; otherwise reads again and retries, up to eight times, then gives up with an error."
+    }
+   },
+   "by": "Opus (SZ-5) on brief Z's still-true, run 20261208-060020",
+   "on": "2026-12-08"
+  },
+  "L4-reachability": {
+   "text": "917f67f23e7accbd",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/reachability/registry.py::classify_command": {
+     "fp": "f32d2cea52c146ea",
+     "plain": "Sorts a start command by its first word: Python, JavaScript or TypeScript, a test runner, empty, or unsupported. A leading npx is dropped first."
+    },
+    "autodev/pipeline/gate_scripts/reachability/registry.py::get_resolver": {
+     "fp": "b61be614878e3951",
+     "plain": "Returns the Python or the JavaScript and TypeScript import walker for a command, and nothing for a test runner, an empty or an unsupported command."
+    }
+   },
+   "by": "Opus (SZ-5) on brief Z's still-true, run 20261208-060020",
+   "on": "2026-12-08"
+  },
+  "L4-repo-init": {
+   "text": "22f4bb3c02186628",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/repo_init_check.py::check_repo_init": {
+     "fp": "12d3aef8e113a42a",
+     "plain": "Exits with 1 when the project link, a roadmap, an agent's workspace or one of its five support docs, or the .gitignore is missing. Otherwise adds missing pipeline and cache entries to the .gitignore and exits with 0."
+    }
+   },
+   "by": "Opus (SZ-5) on brief Z's still-true, run 20261208-060020",
+   "on": "2026-12-08"
+  },
+  "L4-reviewer-gate": {
+   "text": "8843013153589ae0",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/reviewer_gate.py~def evaluate_reviewer(": {
+     "fp": "b0080f7c8053693b",
+     "plain": "Returns PASS only when the reviewer reports no blocking issues, passing integration tests and no failed verification. A rejection goes to the executor, planner or escalation, depending on the review round. Missing artifacts or evidence return re-ask statuses like MISSING_ARTIFACTS."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-roadmap-parser": {
+   "text": "d06ac26f33bf2946",
+   "anchors": {
+    "ui/roadmap_parser.py~def parse_roadmap(": {
+     "fp": "74896f1e4f2b9ced",
+     "plain": "The one public function of the roadmap parser. It takes the path of a roadmap file and returns its phases as a list."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L4-scripts": {
+   "text": "f95f6656a54475c9",
+   "anchors": {
+    "scripts/backfill_metrics_history.py::main": {
+     "fp": "1c1a40b27c173d47",
+     "plain": "For one project, rebuilds the metrics rows of every archived phase the history file lacks and appends them; it changes nothing with a dry run or when nothing is missing."
+    },
+    "exists:scripts/queue-e2e-strict-freeze.sh": {
+     "fp": "exists"
+    },
+    "exists:scripts/queue-e2e-reset-test-projects.sh": {
+     "fp": "exists"
+    }
+   },
+   "by": "Opus (SZ-5) on brief Z's still-true, run 20261208-060020",
+   "on": "2026-12-08"
+  },
+  "L4-sentinel-poller": {
+   "text": "b8b1de12e006bbe1",
+   "anchors": {
+    "autodev/pipeline/sentinel_poller.py~def poll_for_sentinel(": {
+     "fp": "1155bd100b80eb38",
+     "plain": "Checks every two seconds for the agent's done file, and succeeds when a fresh one from the right session exists. Gives up on a stop request, a stalled or unstarted agent, a tool loop, or timeout (600 seconds by default)."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-session-cleanup": {
+   "text": "bac2f753262f3b46",
+   "anchors": {
+    "autodev/pipeline/session_cleanup.py::cleanup_sessions": {
+     "fp": "66c389a4f0e10db4",
+     "plain": "Rotates the logs, then removes the planner's, executor's and reviewer's sessions older than the cutoff, writing each store before deleting transcripts. Escalation sessions and entries without a valid time stay; a dry run deletes nothing."
+    },
+    "autodev/pipeline/session_cleanup.py~TTL_DAYS = 30": {
+     "fp": "36983849192c160c",
+     "plain": "Sessions are kept for 30 days."
+    }
+   },
+   "by": "Opus (SZ-5) on brief Z's still-true, run 20261208-061537",
+   "on": "2026-12-08"
+  },
+  "L4-skill-library": {
+   "text": "2ea2548ef00fa4bd",
+   "anchors": {
+    "exists:autodev/skill-library/core-logic/executor/SKILL.md": {
+     "fp": "exists"
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-skill-manager": {
+   "text": "644b827d4e534d12",
+   "anchors": {
+    "autodev/pipeline/skill_manager.py::SkillManager.inject_skill": {
+     "fp": "b0a645ea973f6b0f",
+     "plain": "Empties the agent's skills folder, then copies in the one skill file matched to the first part of the phase id. Copies nothing when skills are switched off (on by default), or when the phase id is empty or unmatched."
+    },
+    "exists:autodev/config/skill_mapping.yaml": {
+     "fp": "exists"
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-ui-server": {
+   "text": "1ff2531e8075d98f",
+   "anchors": {
+    "ui/server.py~app = FastAPI(": {
+     "fp": "3f8c4d5ec2d825fd",
+     "plain": "Creates the FastAPI web application that the dashboard's API routes are attached to."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L4-webhook-client": {
+   "text": "611c2f032f38b591",
+   "anchors": {
+    "autodev/pipeline/webhook_client.py~def invoke_agent_webhook(": {
+     "fp": "2303503d3553a9e7",
+     "plain": "Posts a wake-up request for one agent to the OpenClaw gateway and reports whether it was queued. Retries up to three times, 30 seconds apart, on server or network trouble only. A login error or bad request fails at once."
+    },
+    "autodev/pipeline/webhook_client.py~def abort_agent_session(": {
+     "fp": "6edc627790ec5af4",
+     "plain": "Asks the OpenClaw gateway to interrupt a running agent session, trying up to three times, two seconds apart, with a 20 second timeout each by default. Returns true on the first success, false if all three fail."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-ag-aborted": {
+   "text": "2d3802d53fba1c8a",
+   "anchors": {
+    "autodev/agents/roadmap-converter/AGENTS.md~transformation-aborted": {
+     "fp": "47477b26a4bb0ba6",
+     "plain": "Tells the converter that when the PRD is too incomplete, it writes a single phase called transformation-aborted with a note on what is missing, and a matching stub verification document."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-ag-questions-first": {
+   "text": "9451d741821d33b4",
+   "anchors": {
+    "autodev/agents/prd-creator/AGENTS.md~Ask at minimum 3 clarifying questions before drafting any section.": {
+     "fp": "5a98b515bf5abf4e",
+     "plain": "Tells the PRD creator to ask at least three questions before drafting, and to make the first turn questions only, unless a detailed brief already answers them."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-ag-secret-names": {
+   "text": "fb1a030432f63815",
+   "anchors": {
+    "autodev/agents/prd-creator/AGENTS.md~Names only — never values (safety rule).": {
+     "fp": "807ef663ba89ce01",
+     "plain": "Tells the PRD creator to capture each setting's name, never a value, and never to repeat or save something that looks like a key."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-cp-bv": {
+   "text": "e93aecdde8b8df9e",
+   "anchors": {
+    "autodev/skill-library/roadmap-converter/roadmap-generation/SKILL.md~**Behavioral Verification:**": {
+     "fp": "d21b4bca83b5cd1f",
+     "plain": "The heading of the block every phase must carry, in the template and in the rules about it."
+    },
+    "autodev/skill-library/roadmap-converter/roadmap-generation/SKILL.md~- **How we'll check:**": {
+     "fp": "213002863112b473",
+     "plain": "Asks for a check the reviewer can run on its own to a pass or fail, never one that needs someone to look."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-cp-no-questions": {
+   "text": "43d4f387fb982c10",
+   "anchors": {
+    "autodev/prompts/prd-to-roadmap-conversion.txt~Do not ask questions or add conversational preamble.": {
+     "fp": "8f91f7071e2dc7a8",
+     "plain": "Tells the converter not to ask questions and not to open with chat."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-cp-phase-line": {
+   "text": "01388843da81589b",
+   "anchors": {
+    "autodev/skill-library/roadmap-converter/roadmap-generation/SKILL.md~- [ ] `{PHASE-ID}` | {PRIORITY} | {Description}": {
+     "fp": "ddc15e20ffbeacaf",
+     "plain": "The template for a phase line: checkbox, phase id in backticks, priority and description, with pipes between them."
+    },
+    "autodev/skill-library/roadmap-converter/roadmap-generation/SKILL.md~Priority must be one of": {
+     "fp": "051f8dad1ccbde83",
+     "plain": "Allows four priorities: low, medium, high and critical."
+    },
+    "autodev/skill-library/roadmap-converter/roadmap-generation/SKILL.md~Do not use any other checkbox syntax.": {
+     "fp": "9926367f4283fcb2",
+     "plain": "Forbids any checkbox other than pending, complete and skipped."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-cp-skill": {
+   "text": "c0675f0a581fb96f",
+   "anchors": {
+    "autodev/prompts/prd-to-roadmap-conversion.txt~Follow the injected roadmap-generation skill": {
+     "fp": "594c6dcbf453f765",
+     "plain": "Tells the converter to follow the roadmap-generation skill for structure, phase ids, checkboxes, tests and formatting."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-cp-source": {
+   "text": "48d4d229dfd0cb68",
+   "anchors": {
+    "ui/server.py::_read_conversion_prompt_text": {
+     "fp": "8ca048171ed5acd7",
+     "plain": "Reads the file the setting conversion_prompt_path names. If it is not a file, reads the prompt beside the server's own code, and failing that returns two fixed sentences."
+    },
+    "ui/server.py::_finalize_autodev_config_paths~\"autodev\", \"prompts\", \"prd-to-roadmap-conversion.txt\"": {
+     "fp": "5fcc3a5108dba11e",
+     "plain": "Unless you set it yourself, points conversion_prompt_path at the prompt file inside the Lullabeast repo."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-cv-both": {
+   "text": "4b022d59148b937f",
+   "anchors": {
+    "ui/server.py::post_ideas_convert~extra_done_paths=(verification_done_path,),": {
+     "fp": "56cb9acc980a598f",
+     "plain": "Makes the wait need the verification document's done file as well as the roadmap's."
+    },
+    "ui/server.py::post_ideas_convert~done_path.unlink(missing_ok=True)": {
+     "fp": "36a48995d0e835ee",
+     "plain": "Deletes both done files from any earlier conversion, after waking the agent and before waiting."
+    },
+    "ui/server.py::post_ideas_convert~if not roadmap_content.strip() or not verification_content.strip():": {
+     "fp": "8ceec370c2bcb722",
+     "plain": "Fails the conversion if either draft is missing, empty or only spaces."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-cv-empty": {
+   "text": "e882e6c2055dfcb7",
+   "anchors": {
+    "ui/server.py::post_ideas_convert~detail=\"converter produced an empty roadmap or verification draft\",": {
+     "fp": "0f1951b9246132a5",
+     "plain": "Answers 502 with this message, before anything is written to the session, so the roadmap saved there stays."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-cv-fix": {
+   "text": "adc91a8819bcae9d",
+   "anchors": {
+    "ui/server.py::post_ideas_fix_roadmap_format~_inject_converter_skill(\"format-correction\", config)": {
+     "fp": "1f9268fc587fb7b0",
+     "plain": "Copies the format-correction skill into the converter's workspace before waking it."
+    },
+    "ui/server.py::post_ideas_fix_roadmap_format~if not corrected_content.strip():": {
+     "fp": "9b8bccfd8c11a565",
+     "plain": "Answers 502 if the corrected roadmap comes back empty, before saving anything."
+    },
+    "ui/server.py::post_ideas_fix_roadmap_format~updated_session[\"roadmap_content\"] = corrected_content": {
+     "fp": "22516589e056dbcc",
+     "plain": "Otherwise saves the corrected roadmap in the session in place of the old one."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-cv-late": {
+   "text": "fdad5df5a768f934",
+   "anchors": {
+    "ui/server.py::_merge_draft_into_session_data": {
+     "fp": "99e27713f2a00e0f",
+     "plain": "When a draft and its done file both exist, and the draft is not empty and differs from the session's copy, puts the draft into the session."
+    },
+    "ui/server.py::get_ideas_session~if _merge_roadmap_draft_into_session_data(idea_dir, session_data):": {
+     "fp": "5bc880fe4b90a150",
+     "plain": "When the dashboard loads an idea, saves a newer roadmap draft into the session."
+    },
+    "ui/server.py::get_ideas_session~if _merge_verification_draft_into_session_data(idea_dir, session_data):": {
+     "fp": "0fc53442f7f204ee",
+     "plain": "Does the same for the verification document."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-cv-limits": {
+   "text": "d54150b0f4f2d261",
+   "anchors": {
+    "ui/server.py::CONVERT_TIMEOUT": {
+     "fp": "18cb1c987783ea7e",
+     "plain": "Sets the overall limit for a conversion: 480 seconds."
+    },
+    "ui/server.py::post_ideas_convert~poll_timeout=CONVERT_TIMEOUT,": {
+     "fp": "1369a5250abba5eb",
+     "plain": "Uses that limit for the wait."
+    },
+    "ui/server.py::post_ideas_convert~idle_threshold = float(config.get(\"ideas_idle_threshold\", 300))": {
+     "fp": "ca5faaa6d5937693",
+     "plain": "Uses the chat's silence limit for the wait too: 300 seconds unless the settings say otherwise."
+    },
+    "ui/server.py::post_ideas_convert~status_code=504,": {
+     "fp": "3796f758a65eb173",
+     "plain": "Answers 504 when the wait ends without both done files."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-cv-message": {
+   "text": "928ab31493cfc7bb",
+   "anchors": {
+    "ui/server.py::post_ideas_convert~session_key = f\"ideas:{idea_id}:convert-{timestamp_ms}\"": {
+     "fp": "b3ed57542993cc81",
+     "plain": "Names the session for the idea and the current time in milliseconds, so every conversion starts fresh."
+    },
+    "ui/server.py::post_ideas_convert~{conversion_prompt.strip()}": {
+     "fp": "c65c732703e870b6",
+     "plain": "Starts the message with the conversion prompt, then a rule, then the PRD."
+    },
+    "ui/server.py::post_ideas_convert~(roadmap sentinel) LAST.": {
+     "fp": "4fa734907d1c48fb",
+     "plain": "Ends the message by asking for the roadmap's done file last, after the verification document's done file."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-cv-needs-prd": {
+   "text": "0fa9ac84c8fcf2f4",
+   "anchors": {
+    "ui/server.py::post_ideas_convert~raise HTTPException(status_code=422, detail=\"No prd_content to convert\")": {
+     "fp": "5fd3ae794f1f1650",
+     "plain": "Refuses the conversion with 422 when the session holds no PRD text."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-cv-skill": {
+   "text": "115c139ad099303e",
+   "anchors": {
+    "ui/server.py::_inject_converter_skill": {
+     "fp": "19e7545290c42961",
+     "plain": "Copies the named skill from the skill library into the converter's workspace. Raises an error if the library has no such skill."
+    },
+    "ui/server.py::post_ideas_convert~_inject_converter_skill(\"roadmap-generation\", config)": {
+     "fp": "9d8b097f9a19e4d8",
+     "plain": "Copies the roadmap-generation skill before the converter is woken."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-eg-deletions": {
+   "text": "29ae43f974153be3",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/executor_gate.py::evaluate_executor~\"--diff-filter=D\"": {
+     "fp": "f8cc99f0d650d68a",
+     "plain": "Asks git which files were deleted between the commit where the phase began and the latest commit. Git gets 15 seconds to answer."
+    },
+    "autodev/pipeline/gate_scripts/executor_gate.py::evaluate_executor~if f not in _file_manifest_set and f not in _files_deleted_set": {
+     "fp": "e6481f1e13113ac1",
+     "plain": "Picks out the deleted files that appear in neither the executor's file manifest nor its list of deleted files. Those are the unaccounted ones."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-eg-fail-closed": {
+   "text": "25bb2eefa06af234",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/executor_gate.py::evaluate_executor~record_error_code_only(\"executor\", ERR_MISSING_BASE_COMMIT)": {
+     "fp": "82949f684305ef36",
+     "plain": "Fails the gate with a missing base commit error when the commit that marks the start of the phase cannot be found, because deletions cannot be checked without it."
+    },
+    "autodev/pipeline/gate_scripts/executor_gate.py::evaluate_executor~record_error_code_only(\"executor\", ERR_GIT_DIFF_FAILED)": {
+     "fp": "81f7ab22a4a7f397",
+     "plain": "Fails the gate with a git diff failed error when either git command returns an error: the one comparing commits, or the one listing deleted files not yet committed."
+    },
+    "autodev/pipeline/gate_scripts/executor_gate.py::evaluate_executor~record_error_code_only(\"executor\", ERR_DELETION_CHECK_CRASHED)": {
+     "fp": "3d2c309d840baef0",
+     "plain": "Fails the gate with a deletion check crashed error if anything goes wrong while the deletion check runs, such as git being missing or timing out."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-eg-order": {
+   "text": "7d3bbfdf517a268e",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/executor_gate.py::evaluate_executor": {
+     "fp": "e288de950ae5c00e",
+     "plain": "Checks the executor's report in order: finished status, tests passing, declared files, planned tests, behavioural evidence, then deleted files. A reachability note comes last and never fails the gate, and any warnings are saved only on a pass."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-eg-status": {
+   "text": "14adcc51f036bf81",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/executor_gate.py::FINISHED_STATUSES": {
+     "fp": "95463409a5d9d179",
+     "plain": "The two status words that count as finished: \"complete\" and \"completed\". The executor gate uses this list to decide whether the executor says the phase is done."
+    },
+    "autodev/pipeline/gate_scripts/executor_gate.py::is_finished_status": {
+     "fp": "46a1152b0d48e663",
+     "plain": "Says the phase is finished only when the reported status is text reading \"complete\" or \"completed\", ignoring capital letters and surrounding spaces. Anything that is not text never counts."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-eg-tests": {
+   "text": "e63fb760c5588766",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/executor_gate.py::evaluate_executor~test_results.get(\"all_passing\") is not True": {
+     "fp": "a586f2ad4bcc4ba0",
+     "plain": "Fails the gate with a tests-failing error unless the executor's report sets all_passing to exactly true. A missing value fails too."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-eg-traversal": {
+   "text": "cd0cee86f4127895",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/executor_gate.py::evaluate_executor~os.path.commonpath([workspace_real, target_real]) != workspace_real": {
+     "fp": "508ea3d30fdcd219",
+     "plain": "Fails the gate with a path traversal error if a declared file, or a behavioural evidence file, lands outside the project folder once symlinks are followed on both sides."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-eg-vite": {
+   "text": "a6f272e731c2c813",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/executor_gate.py::_is_build_artifact_rotation": {
+     "fp": "cf1ed33d65a81da5",
+     "plain": "Says a deleted file is a replaced Vite build file only when its name matches the hashed-name pattern and its folder still holds at least one file of the same type. Otherwise it says no."
+    },
+    "autodev/pipeline/gate_scripts/executor_gate.py::_VITE_CONTENT_HASH_RE": {
+     "fp": "0c8e6395de88e950",
+     "plain": "The pattern for a Vite build file with a hashed name: a file in dist/assets whose name ends in a dash, then 6 to 12 letters, digits, underscores or dashes, then .js or .css. The deletion check uses it."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-eg-warnings": {
+   "text": "809964e766c0f12f",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/executor_gate.py::GATE_WARNINGS_JSON": {
+     "fp": "fb118ee989b56a83",
+     "plain": "The name of the warnings file the executor gate writes: gate_warnings.json."
+    },
+    "autodev/pipeline/gate_scripts/executor_gate.py::_write_gate_warnings": {
+     "fp": "f92da390dd04b76c",
+     "plain": "Saves the warnings to gate_warnings.json in the artifacts folder, creating the folder if needed. The gate does not delete the file when it passes, so the reviewer can read it."
+    },
+    "autodev/pipeline/gate_scripts/executor_gate.py::evaluate_executor~\"code\": ERR_": {
+     "fp": "bc1bd0b382073088",
+     "plain": "Adds a warning, instead of failing, in three cases: a declared file is not on disk, a planned test is not among the tests written, or behavioural evidence is missing, empty, malformed or not on disk."
+    },
+    "autodev/pipeline/gate_scripts/executor_gate.py::evaluate_executor~if warnings:": {
+     "fp": "af97680cdd6a4f31",
+     "plain": "Writes gate_warnings.json, holding the phase id and the list of warnings, only when at least one warning was collected. It runs just before the gate answers PASS."
+    },
+    "autodev/agents/reviewer/AGENTS.md~Adjudicate gate warnings": {
+     "fp": "69d67a2eef60535c",
+     "plain": "Tells the reviewer that if gate_warnings.json is present, it must read each warning and decide: accept it and proceed, noting why, or reject it by turning it into a specific blocking issue."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-ic-504": {
+   "text": "f00d37385f14937f",
+   "anchors": {
+    "ui/server.py::post_ideas_message~status_code=504,": {
+     "fp": "31bd1d62e8526a0d",
+     "plain": "Both ways a turn can fail, running out of time and an empty reply, answer with status 504."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-ic-attach": {
+   "text": "b17fbd0854ec12c5",
+   "anchors": {
+    "ui/server.py::IDEAS_ATTACHMENT_MAX_BYTES": {
+     "fp": "cde8687db4c4a78f",
+     "plain": "The size limit for an attachment: ten million."
+    },
+    "ui/server.py::post_ideas_message~if len(fcontent) > IDEAS_ATTACHMENT_MAX_BYTES:": {
+     "fp": "bcb64201a6265a68",
+     "plain": "Refuses the message with 422 when the attachment's text is longer than the limit. The length is counted in characters."
+    },
+    "ui/server.py::post_ideas_message~marker = _ideas_persist_data_image_to_inbound(": {
+     "fp": "d431053883b10a62",
+     "plain": "For an image sent inline as base64 data, saves the picture to OpenClaw's inbound media folder and puts a line naming it at the top of the message."
+    },
+    "ui/server.py::post_ideas_message~[ATTACHMENT: {fname}]": {
+     "fp": "cda554c67912e5a9",
+     "plain": "For any other attachment, pastes its text into the message between attachment markers, before what you typed."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-ic-done": {
+   "text": "fe61ee916833a12b",
+   "anchors": {
+    "ui/server.py::_ideas_turn_output_contract_footer": {
+     "fp": "9d0f6e59ee4a9127",
+     "plain": "Appends a reminder to the message: write the reply file first, then the PRD, and the done file last, because the server waits on it."
+    },
+    "ui/server.py::post_ideas_message~done_path = turns_dir / f\"{turn_n}.done\"": {
+     "fp": "5bc3e65582addf9b",
+     "plain": "The done file the server waits on: the turn number with .done, in the idea's turns folder."
+    },
+    "ui/server.py::post_ideas_message~agent_response = md_path.read_text()": {
+     "fp": "a55b1fde76c4cf86",
+     "plain": "Reads the reply from the turn's .md file, after the wait has ended with the done file found."
+    },
+    "ui/server.py::_ideas_scrub_stale_turn_artifacts": {
+     "fp": "2195fdf3df508465",
+     "plain": "Deletes the turn's done file and reply if the done file is more than two seconds older than this attempt. A reply with no done file is left alone."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-ic-empty": {
+   "text": "30b30dc4c554a6b0",
+   "anchors": {
+    "ui/server.py::post_ideas_message~if not agent_response.strip():": {
+     "fp": "2758f4f7677747ea",
+     "plain": "Treats a reply that is empty or only spaces as a failed turn."
+    },
+    "ui/server.py::post_ideas_message~md_path.unlink(missing_ok=True)": {
+     "fp": "fa5b56303dbb62b9",
+     "plain": "Deletes the empty reply file, right after deleting the done file, so a quick retry cannot pick them up."
+    },
+    "ui/server.py::IDEAS_EMPTY_REPLY_MESSAGE": {
+     "fp": "f29e0724c75ceb17",
+     "plain": "The message you see: the agent finished without writing a reply, nothing was applied, and you can send it again."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-ic-history": {
+   "text": "44115887422dfa26",
+   "anchors": {
+    "ui/server.py::IDEAS_HISTORY_WINDOW_TURNS": {
+     "fp": "64d4de49e9fcc8bd",
+     "plain": "Sets how many past exchanges a message carries: three."
+    },
+    "ui/server.py::_ideas_history_char_budget": {
+     "fp": "765e171e741832a3",
+     "plain": "Returns the character limit for the history: the setting AUTODEV_IDEAS_HISTORY_CHAR_BUDGET when it holds a whole number above zero, and 20,000 otherwise."
+    },
+    "ui/server.py::_complete_pairs": {
+     "fp": "160c13c9f517e122",
+     "plain": "Pairs each of your messages with the agent's reply after it. A message or reply marked as an error is skipped, and so is a message with no reply."
+    },
+    "ui/server.py::_build_ideas_history_block": {
+     "fp": "de5adce56df9d55a",
+     "plain": "Keeps the last three exchanges, drops the oldest while they run over the character limit, and cuts the middle out of the last one if it alone is too long. Adds a note when any were left out."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-ic-limits": {
+   "text": "ca2377ce11f1fc64",
+   "anchors": {
+    "ui/server.py~\"poll_timeout\": 900,": {
+     "fp": "fee7d273da130335",
+     "plain": "In the default settings, gives a chat turn 900 seconds in all."
+    },
+    "ui/server.py~\"ideas_idle_threshold\": 300,": {
+     "fp": "1a5ff5f372dccaf7",
+     "plain": "In the default settings, ends a turn after 300 seconds with no sign of activity from the agent."
+    },
+    "ui/server.py::load_config~AUTODEV_IDEAS_IDLE_THRESHOLD": {
+     "fp": "98a34d284734bd0e",
+     "plain": "Lets the setting AUTODEV_IDEAS_IDLE_THRESHOLD replace the silence limit, when it holds a number."
+    },
+    "ui/server.py::post_ideas_message~startup_grace=None,": {
+     "fp": "2989ee4cb48f6283",
+     "plain": "Turns off the limit on how long the agent may take to start, so only silence after it starts, or the overall limit, ends the wait."
+    },
+    "ui/server.py::_late_done_valid_for_attempt": {
+     "fp": "d57f39e0ca5769f8",
+     "plain": "After the wait gives up, checks for the done file once more: it counts if it exists and was written no earlier than two seconds before this attempt began."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-ic-log": {
+   "text": "204a40474008130a",
+   "anchors": {
+    "ui/server.py::_append_conversation_log": {
+     "fp": "66496f2538eaf150",
+     "plain": "Adds one turn, your message and the reply, to the end of the conversation log. If that turn is already in the log, it does nothing."
+    },
+    "ui/server.py::post_ideas_message~_append_conversation_log(idea_dir, int(turn_n), content, agent_response)": {
+     "fp": "3d3bf8937706f7e3",
+     "plain": "Writes the finished turn to the log, after the session has been saved."
+    },
+    "ui/server.py::post_ideas_message~conversation_log append failed": {
+     "fp": "ea7da04f993e186b",
+     "plain": "If writing the log fails, records a warning and carries on, so the turn still succeeds."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-ic-name": {
+   "text": "2c2f06428614ed4b",
+   "anchors": {
+    "ui/server.py::post_ideas_message~if nm in (\"\", \"New Idea\"):": {
+     "fp": "daeddf87e4eb83ca",
+     "plain": "Names the idea only while it has no name or is still called New Idea."
+    },
+    "ui/server.py::_extract_first_h1_heading": {
+     "fp": "6fa5b72adfec4450",
+     "plain": "Returns the text of the first line that starts with a single hash and a space, or nothing when there is none."
+    },
+    "ui/server.py::post_ideas_message~session_data[\"name\"] = first_user.strip()[:40].title()": {
+     "fp": "7e4de72545f98ef6",
+     "plain": "With no such heading, takes the first 40 characters of your first message, with each word capitalised."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-ic-notes": {
+   "text": "3db023e14cddf922",
+   "anchors": {
+    "ui/server.py::post_ideas_message~[USER ANNOTATIONS]": {
+     "fp": "f8538363b1f98f00",
+     "plain": "Puts every note you left on a section and have not sent yet at the top of the message, each with its section's name."
+    },
+    "ui/server.py::post_ideas_message~if a.get(\"id\") not in pending_annotation_ids": {
+     "fp": "9a62f849663f4c12",
+     "plain": "After the turn succeeds, removes the notes that were sent with it, and keeps any others."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-ic-presave": {
+   "text": "650d0d8ccdb1ee90",
+   "anchors": {
+    "ui/server.py::post_ideas_message~_atomic_write_json_file(str(session_path), _pre_save_data)": {
+     "fp": "ccd8507e6049f480",
+     "plain": "Saves the session with your message and a placeholder reply before anything is sent to the agent."
+    },
+    "ui/server.py::post_ideas_message~if exc.status_code in (502, 503):": {
+     "fp": "d0de8c191d86df3d",
+     "plain": "When the call to wake the agent fails with 502 or 503, takes your message and its placeholder back out of the session. Other failures leave them."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-ic-session": {
+   "text": "52c18d93782f5d2e",
+   "anchors": {
+    "ui/server.py::WEBHOOK_AGENT_ID": {
+     "fp": "02f5da07a336b331",
+     "plain": "Names the agent that chat messages wake: the PRD creator."
+    },
+    "ui/server.py::post_ideas_message~session_key = f\"ideas:{idea_id}:session-{turn_n}\"": {
+     "fp": "3067b3e90384bbe0",
+     "plain": "Builds the session name from the idea and the turn number, and adds a dash, r and the count of earlier attempts when this turn has been tried before."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-or-branch": {
+   "text": "cd14a4f851857208",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::Orchestrator._run_startup_planner_phase_zero_and_branch~branch = f\"phase/{_startup_raw}\" if _startup_raw else f\"phase/{_startup_num}\"": {
+     "fp": "429a89a4cc22e953",
+     "plain": "At startup, names the working branch phase/ plus the full phase id, such as phase/CORE-2. Only when there is no full id does it use the phase number instead."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator._advance_to_next_pending_phase~branch = f\"phase/{_next_raw}\" if _next_raw else": {
+     "fp": "089fae6e0020f90d",
+     "plain": "When moving to the next phase, names its branch phase/ plus the full phase id, or the phase number if there is no full id, then checks that branch out."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~branch = f\"phase/{_raw_id}\" if _raw_id else f\"phase/{phase}\"": {
+     "fp": "91019045ad9f61e1",
+     "plain": "After the reviewer passes, works out the branch to commit and merge: phase/ plus the full phase id, or the phase number if there is no full id."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-or-commit-merge": {
+   "text": "dc8bc9079df3eeb7",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~[\"git\", \"add\", \".\"]": {
+     "fp": "f37b2434b4866302",
+     "plain": "Stages every change in the project folder with git. It runs only when the phase is not already marked as merged and the phase branch is confirmed checked out."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~if status_output.stdout.strip():": {
+     "fp": "0ab85d8d8f04148d",
+     "plain": "Asks git whether anything is waiting to be committed. The commit is made only when there is something to commit."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~f\"phase({_raw_id}): {_goal}\"": {
+     "fp": "96aca869e7d2f60c",
+     "plain": "Commits with the message phase(id): goal, taking the goal from the current phase file. If the goal cannot be read, the phase id is used in its place."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~[\"git\", \"merge\", branch, \"--no-ff\", \"-m\", f\"Merge {branch}\"]": {
+     "fp": "fc7a5a639c39fe9e",
+     "plain": "Merges the phase branch into the base branch with the no-fast-forward option and the message Merge plus the branch name. It runs only when the branch is not already part of the base branch."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-or-escalate": {
+   "text": "b920aa73bd0e8d34",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~self.transition_state(\"WAITING_FOR_HUMAN\", \"Invoking Escalation Agent\")": {
+     "fp": "184b548527183a9b",
+     "plain": "Sets the pipeline state to WAITING_FOR_HUMAN with the note Invoking Escalation Agent. It happens after the reason is recorded and before the escalation agent is called."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~message=self._build_escalation_webhook_message(_reply_token),": {
+     "fp": "363cd87c1398930e",
+     "plain": "Calls the escalation agent through the webhook, with a message built by the orchestrator that carries a reply token for the human."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~f\"Escalated after unhandled exception: {exc_description}\",": {
+     "fp": "81dacff2684e0cd3",
+     "plain": "After an unhandled error, sets the state to WAITING_FOR_HUMAN with the error text, but only when the call to the escalation agent has already succeeded. If that call failed, the state is not set here."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-or-fresh-session": {
+   "text": "1a2ee4a162283873",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~:planner-attempt-{retries + 1}": {
+     "fp": "ade43f33cf2a164b",
+     "plain": "Builds the planner's session key from the phase number, the phase id and the attempt number, which is planner retries plus one. It then adds markers for send-backs, provider retries, operator resets and the run id, each only when present."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~:executor-attempt-{retries + 1}": {
+     "fp": "fe9c545825c924ac",
+     "plain": "Builds the executor's session key from the phase number, the phase id and the attempt number, which is executor retries plus one. It then adds markers for send-backs, provider retries, operator resets and the run id, each only when present."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator._reviewer_session_key": {
+     "fp": "f5006154b7da1094",
+     "plain": "Builds the reviewer's session key from the phase number, the phase id and the attempt number, which is reviewer retries plus one. It adds a contract retry count and an unverified retry count, each only when above zero."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator._send_back_suffix": {
+     "fp": "edf0d5c7b4004774",
+     "plain": "Returns a marker made of \"-b\" and the number of times the reviewer has sent this phase back. It returns nothing when that count is zero or cannot be read."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-or-gate-subprocess": {
+   "text": "c4554c839d247cdd",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::GATE_SUBPROCESS_TIMEOUT": {
+     "fp": "69d7b08138e68e6e",
+     "plain": "Sets the time limit to 60 seconds. The orchestrator applies it to each gate script, and to the phase resolver, when it runs them as separate processes."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run_planner_output_gate": {
+     "fp": "a6c4d5cf24783dd6",
+     "plain": "Runs the planner gate as a separate process with the 60 second limit and returns true only if it prints PASS. A crash or a timeout is logged and counted as a fail."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run_executor_output_gate": {
+     "fp": "2804ae2b1b5e9f73",
+     "plain": "Runs the executor gate as a separate process with the 60 second limit and returns true only if it prints PASS. A crash or a timeout is logged and counted as a fail."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.planner_output_is_valid": {
+     "fp": "66b203923d736376",
+     "plain": "Says a kept planner output is valid when its done file and its JSON both exist and the planner gate, called inside this process with no time limit, passes it. Any error counts as not valid."
+    }
+   },
+   "by": "Opus (SZ-2), auditor still-true (brief Z on Haiku 5.5, run 20261208-024015)",
+   "on": "2026-12-07"
+  },
+  "L5-or-merge-once": {
+   "text": "e894c1f294738b93",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~[\"git\", \"merge-base\", \"--is-ancestor\", branch, base_branch]": {
+     "fp": "9586bca02f9a9da3",
+     "plain": "Asks git whether the phase branch is already contained in the base branch. If it is, the merge is treated as a success and is not run again."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-or-retry-cap": {
+   "text": "f425c4fcfb5d79ed",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~if retries >= 3:": {
+     "fp": "420ff4694e92b799",
+     "plain": "Checks the retry count for the planner, and separately for the executor. At three or more, the phase heads to escalation instead of another try, though the executor first gets one check for a late valid output."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~\"planner_retries_exhausted\"": {
+     "fp": "6e10903723b3016d",
+     "plain": "When the planner has failed three times, hands the phase to the escalation agent and records the cause as planner_retries_exhausted. Below three, it prepares another planner try."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~\"executor_retries_exhausted\"": {
+     "fp": "000acd3f1aea6a3c",
+     "plain": "When the executor has used three retries and no late output rescued it, hands the phase to the escalation agent and records the cause as executor_retries_exhausted, noting the last error code if there is one."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~[EX-RR] Gate passed": {
+     "fp": "d60711523540b5b0",
+     "plain": "At three executor retries, if a finished executor output is on disk and passes the executor gate, the orchestrator sends the phase on to the reviewer and resets the retry count to zero. If the gate fails, it escalates."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.reset_execution~phase_state[\"executor_retries\"] = phase_state.get(\"executor_retries\", 0) + 1": {
+     "fp": "a5c7ba26e0d60951",
+     "plain": "Adds one to the executor retry count when execution is reset automatically after a failure. A reset ordered by the human does not add to this count."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-or-reviewer-gate-crash": {
+   "text": "c63c5696203cb76b",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::Orchestrator.run_reviewer_output_gate": {
+     "fp": "60d9c343e3da9ee4",
+     "plain": "Runs the reviewer gate as a separate program and hands back whatever answer it prints. If the gate crashes or takes longer than 60 seconds, the answer becomes ROUTE_ESCALATE instead, never a pass."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-or-side-caps": {
+   "text": "8c32d7bc9ee428c0",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~if _ma_retries >= 2:": {
+     "fp": "18c3d63b367011e0",
+     "plain": "Counts each MISSING_ARTIFACTS result from the reviewer gate on its own counter. On the second one the phase goes to escalation; on the first, the executor is run again to produce the missing files."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~if _uv_retries >= 2:": {
+     "fp": "580818a1c44924f9",
+     "plain": "Counts the three UNVERIFIED results from the reviewer gate on one shared counter. On the second one the phase goes to escalation; on the first, the reviewer is run again with a note on what was missing."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~if _contract_soft >= 3:": {
+     "fp": "518ed4b1c5629c6a",
+     "plain": "Counts each CONTRACT_FAILURE, meaning the reviewer left no readable output, on its own counter. On the third one the phase goes to escalation; before that, the reviewer is run again in a fresh session after a pause."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator._escalate_if_provider_rejected": {
+     "fp": "8ce0695b753418e7",
+     "plain": "If the session's log ends with a provider rejection (billing, rate limit or sign-in), hands the phase to the human. With PROVIDER_ERROR_RETRY set, a rate limit is first retried that many times."
+    }
+   },
+   "by": "Opus (SZ-2), auditor still-true (brief Z on Haiku 5.5, run 20261208-024015)",
+   "on": "2026-12-07"
+  },
+  "L5-or-states": {
+   "text": "26ae618a354bcbca",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::VALID_STATES": {
+     "fp": "1f2573f702c1026b",
+     "plain": "The list of eight allowed pipeline states: RUNNING, WAITING_FOR_SENTINEL, WAITING_FOR_HUMAN, HALTED_SILENT, BLOCKED, PIPELINE_COMPLETE, STOPPED and QUEUE_HALTED. The orchestrator checks every state change against it."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.transition_state": {
+     "fp": "71bb46399d4e5bc1",
+     "plain": "Raises an error if the requested state is not one of the eight allowed. Otherwise it records the new state and the reason and saves them, clearing the wait start time unless the new state is WAITING_FOR_SENTINEL."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-pg-shape": {
+   "text": "3662e48190207670",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/planner_gate.py::evaluate_planner": {
+     "fp": "0482f8226195dc70",
+     "plain": "Passes the plan only when the implementation plan, the test structure and the pass criteria are non-empty lists and every pass criterion has a condition. Otherwise, or when the plan file is missing or unreadable, it fails."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-pl-done": {
+   "text": "48342cdeac94cb5c",
+   "anchors": {
+    "autodev/plugin/src/index.ts::register~\"agent_end\"": {
+     "fp": "37f80d6190e78785",
+     "plain": "Runs the end-of-session handler whenever OpenClaw says an agent's session ended."
+    },
+    "autodev/plugin/src/utils.ts::PIPELINE_AGENT_IDS": {
+     "fp": "c9218377d2bbf908",
+     "plain": "The three pipeline agents the plugin handles: planner, executor and reviewer."
+    },
+    "autodev/plugin/src/agent-end-handler.ts::handleAgentEnd~const wrote = writeSentinelIfAbsent(donePath, sessionKey);": {
+     "fp": "cb1383442926c43a",
+     "plain": "For a pipeline session of one of those three agents, writes <agent>_output.done in the pipeline's folder, with the ending session's key inside."
+    },
+    "autodev/plugin/src/utils.ts::writeSentinelIfAbsent": {
+     "fp": "63a05766778a0a20",
+     "plain": "Writes the file only if it is missing and its folder already exists, through a temporary file renamed into place. If another writer got there first, it leaves theirs."
+    }
+   },
+   "by": "Opus (SZ-4, re-anchored to TypeScript symbols; checked against the code at 06ee88e; no auditor run)",
+   "on": "2026-12-07"
+  },
+  "L5-pr-header": {
+   "text": "c92146dabf2a0ec7",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/phase_resolver.py::_PHASE_HEADER_RE": {
+     "fp": "bbc99645e7a06563",
+     "plain": "Defines the pattern for a roadmap phase line: a dash, a checkbox holding a space, x, - or !, an id in backticks, then a risk and a goal, separated by pipes. The resolver uses it to find phases."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-pr-output": {
+   "text": "0c528318213a49a0",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/phase_resolver.py::validate_and_identify~current_phase.json": {
+     "fp": "0786f076668ad873",
+     "plain": "Writes the chosen phase to current_phase.json in the .autodev/pipeline folder beside the roadmap. Stops with an error if the roadmap path is not absolute, the project folder cannot be found, or the write fails."
+    },
+    "autodev/pipeline/gate_scripts/phase_resolver.py::validate_and_identify~PIPELINE_COMPLETE": {
+     "fp": "8b0c5d6a0ed8c106",
+     "plain": "Prints PIPELINE_COMPLETE and exits cleanly, only when the roadmap has no pending or blocked phase left."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-pr-safe-id": {
+   "text": "f2aebf26d957850a",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/phase_resolver.py::_PHASE_ID_SAFE_RE": {
+     "fp": "e11b6b42c3fcd277",
+     "plain": "Defines the allowed phase id: one or more letters, digits, dots, underscores or hyphens, and nothing else. The resolver rejects the chosen phase if its id does not match."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-prd-edit-refused": {
+   "text": "3edfa9f9768be253",
+   "anchors": {
+    "ui/server.py::put_ideas_prd_section~Agent turn in progress; wait for it to finish before editing.": {
+     "fp": "6dad01fb02334e5b",
+     "plain": "Refuses the edit with 409 when the last message in the session is a reply still pending."
+    },
+    "ui/server.py::put_ideas_prd_section~if base_content.strip() != current_body:": {
+     "fp": "a93a68a1638795e9",
+     "plain": "When the page sent the section text it loaded, refuses the edit with 409 if the section on disk now reads differently, and returns what it says now."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-prd-edit-told": {
+   "text": "3d10a187086ab545",
+   "anchors": {
+    "ui/server.py::put_ideas_prd_section~prd_draft.md on disk is authoritative": {
+     "fp": "f75b3321fb1f9263",
+     "plain": "Writes a notice for the agent: you edited this section, the file on disk is the one to trust, and it should not undo the edit unless asked."
+    },
+    "ui/server.py::post_ideas_message~pending_events = pre_session.get(\"pending_system_events\", [])": {
+     "fp": "2c2027e924198aa2",
+     "plain": "Puts any waiting notices at the top of the next message, in a system events block."
+    },
+    "ui/server.py::post_ideas_message~session_data.pop(\"pending_system_events\", None)": {
+     "fp": "bf0e0db6fee54044",
+     "plain": "Removes the notices from the session once the turn has succeeded."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-prd-sections": {
+   "text": "8fda03eef333c516",
+   "anchors": {
+    "ui/server.py::PRD_SECTION_TITLES": {
+     "fp": "e44a2f385e40c2c1",
+     "plain": "The twelve section titles, from Problem Statement to Revision History."
+    },
+    "ui/server.py::_match_prd_section_heading_line": {
+     "fp": "389de8a32f5cebcd",
+     "plain": "Says whether a line opens one of the twelve sections: a heading of one to three hashes, or a numbered line, whose title matches ignoring case and any leading number."
+    },
+    "ui/server.py::_parse_prd_sections": {
+     "fp": "4f92461f5349f31e",
+     "plain": "Walks the PRD line by line and gives each line to the last section title seen. Lines before the first title go nowhere."
+    },
+    "autodev/agents/prd-creator/AGENTS.md~The PRD must follow these 12 sections exactly.": {
+     "fp": "6f164ae7635ffef2",
+     "plain": "Tells the PRD creator to use exactly these twelve sections as the headings of the PRD."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-prd-snapshot": {
+   "text": "8e128e1fb68967e5",
+   "anchors": {
+    "ui/server.py::_snapshot_prd_draft_before_agent_write": {
+     "fp": "d607b5f591393a9c",
+     "plain": "Copies the PRD to prd_draft.previous.md, if there is a PRD yet."
+    },
+    "ui/server.py::post_ideas_message~_snapshot_prd_draft_before_agent_write(idea_dir)": {
+     "fp": "fb44ce915bcf4762",
+     "plain": "Takes that copy after saving your message and before waking the agent."
+    },
+    "ui/server.py::_build_prd_section_diff_payload": {
+     "fp": "9e9a2e9a6f446cc4",
+     "plain": "Compares the two copies section by section and marks each section that differs as added, removed or modified. With no earlier copy, every section with text is added."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-rg-artifacts": {
+   "text": "900fafb123063e73",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/reviewer_gate.py::_check_done_criteria_artifacts": {
+     "fp": "01678bae03299deb",
+     "plain": "Lists what is missing from the artifacts folder: the phase archive file named after the phase id, and a metrics.jsonl whose last non-empty line contains that id. A metrics file that cannot be read counts as missing."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-rg-contract": {
+   "text": "4e209d7340ae155b",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/reviewer_gate.py::evaluate_reviewer~return \"CONTRACT_FAILURE\"": {
+     "fp": "8b5f98d383e6c953",
+     "plain": "When the review file is missing or cannot be read as JSON, the gate records a reviewer contract failure and answers CONTRACT_FAILURE. It does not go through the rejection routing."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-rg-evidence": {
+   "text": "5ccab9bba9ceb64c",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/reviewer_gate.py::_MIN_BEHAVIORAL_EVIDENCE_ANCHORS": {
+     "fp": "dc82e55e44985757",
+     "plain": "The minimum number of evidence entries for a behavioural pass: three. The reviewer gate uses it when checking the reviewer's behavioural verdict."
+    },
+    "autodev/pipeline/gate_scripts/reviewer_gate.py::_REQUIRED_BEHAVIORAL_EVIDENCE_KEYS": {
+     "fp": "6ede2b7d070c4abc",
+     "plain": "The three things every behavioural evidence entry must carry: a claim, a method, and a file, screenshot or log."
+    },
+    "autodev/pipeline/gate_scripts/reviewer_gate.py::_anchor_problems": {
+     "fp": "dcdc8337a96609df",
+     "plain": "Checks every evidence entry and lists each problem: not an object, a missing claim, method or file, or a file path that is not text, leaves the project or does not exist. It then lists the folders of missing files."
+    },
+    "autodev/pipeline/gate_scripts/reviewer_gate.py::_check_behavioral_verification": {
+     "fp": "68e8a896cbee457f",
+     "plain": "Checks the reviewer's behavioural verdict: it must be pass, fail or cannot_verify, with a true or false for whether the check steps were followed. Only a pass needs evidence, at least three entries, each then checked."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-rg-reject": {
+   "text": "4b1d1f3d9edc1802",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/reviewer_gate.py::evaluate_reviewer": {
+     "fp": "ff15108efc70b58d",
+     "plain": "Answers MISSING_ARTIFACTS, CONTRACT_FAILURE or an UNVERIFIED word when artifacts, the review or a required verdict block is missing or malformed. Otherwise it rejects on any blocking issue, failing integration tests, or a fail or cannot_verify verdict, and otherwise passes."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-rg-routing": {
+   "text": "16280bcab47c9bc7",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/reviewer_gate.py::apply_reviewer_routing": {
+     "fp": "62329542092abefb",
+     "plain": "Routes a rejection by pass number, the reviewer retries plus one: pass one goes to the executor, and passes after two escalate. Pass two goes to the planner if any blocking issue is attributed to the plan, otherwise the executor."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.reset_execution~phase_state[\"reviewer_retries\"] = 0": {
+     "fp": "2e51a262ad0ce249",
+     "plain": "Sets the reviewer retry count back to zero, and clears the rejected flag, whenever execution is reset. The next review then starts at pass one."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~_rv_retries = self.increment_reviewer_retries()": {
+     "fp": "a937909bae961408",
+     "plain": "Adds one to the reviewer retry count when the reviewer session ends with no finished signal, through a timeout or a detected tool loop. Three such failures send the phase to escalation."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~if _rv_retries >= 3:": {
+     "fp": "445da690b83ff098",
+     "plain": "After a reviewer that never signalled it was done, hands the phase to the human once the reviewer count reaches three."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator._escalate_if_provider_rejected": {
+     "fp": "8ce0695b753418e7",
+     "plain": "If the session's log ends with a provider rejection (billing, rate limit or sign-in), hands the phase to the human. With PROVIDER_ERROR_RETRY set, a rate limit is first retried that many times."
+    }
+   },
+   "by": "Opus (SZ-2), auditor still-true (brief Z on Haiku 5.5, run 20261208-024015)",
+   "on": "2026-12-07"
+  },
+  "L5-rg-visual": {
+   "text": "f19725c7bf826f32",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/reviewer_gate.py::_VISUAL_PHASE_PREFIXES": {
+     "fp": "c3681e9f1935124c",
+     "plain": "The two phase id prefixes that mark a phase as visual by default: UI and INT. The reviewer gate uses them to decide whether a visual check is required."
+    },
+    "autodev/pipeline/gate_scripts/reviewer_gate.py::_is_visual_phase": {
+     "fp": "c8cf330efbd534ea",
+     "plain": "Says a phase is visual when the part of its id before the first dash is UI or INT, ignoring capitals, or when its id is listed in the AUTODEV_VISUAL_PHASE_RAW_IDS setting. An empty id never is."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-rp-bv": {
+   "text": "8ee42d4ad0ea2197",
+   "anchors": {
+    "ui/roadmap_parser.py::_finalize_behavioral_verification": {
+     "fp": "0c240621c02adddc",
+     "plain": "Returns the three lines only when all three were found: user-observable, how we'll check, and what the user sees if it fails. Otherwise returns nothing."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-rp-empty": {
+   "text": "69dd0ab770491d17",
+   "anchors": {
+    "ui/roadmap_parser.py::parse_roadmap~return []": {
+     "fp": "b47640188b4f0a2a",
+     "plain": "Returns an empty list when the file does not exist, cannot be read, or holds only blank space."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-rp-exit": {
+   "text": "f1f8c120fb8b96ef",
+   "anchors": {
+    "ui/roadmap_parser.py::parse_roadmap~exit_criteria_pattern = re.compile(": {
+     "fp": "5f5c9807540b15c7",
+     "plain": "Matches a quoted line under a phase that starts with a one-word label and a colon, and keeps what follows the colon as an exit criterion."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-rp-line": {
+   "text": "e682825989d1951a",
+   "anchors": {
+    "ui/roadmap_parser.py::parse_roadmap~r'^-\\s*\\[([ x!\\-])\\]\\s*`([^`]+)`\\s*\\|\\s*\\w+\\s*\\|\\s*(.+)$'": {
+     "fp": "3059e432455be0f4",
+     "plain": "Matches a phase line: a dash, a checkbox holding a space, x, an exclamation mark or a hyphen, an id in backticks, a one-word priority and the goal, with any spacing between them."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-rp-status": {
+   "text": "4fa65672f46a1dc3",
+   "anchors": {
+    "ui/roadmap_parser.py::parse_roadmap~status = '": {
+     "fp": "14d81fa2bbfa84bc",
+     "plain": "Sets the status from the checkbox: x is complete, a hyphen skipped, an exclamation mark blocked, and anything else pending."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-rp-vs-resolver": {
+   "text": "8353aa86fc13232d",
+   "anchors": {
+    "ui/roadmap_parser.py::parse_roadmap~r'^-\\s*\\[([ x!\\-])\\]\\s*`([^`]+)`\\s*\\|\\s*\\w+\\s*\\|\\s*(.+)$'": {
+     "fp": "3059e432455be0f4",
+     "plain": "The dashboard's pattern allows any spacing, but the priority must be a single word."
+    },
+    "autodev/pipeline/gate_scripts/phase_resolver.py::_PHASE_HEADER_RE": {
+     "fp": "bbc99645e7a06563",
+     "plain": "The resolver's pattern wants exactly one space at each step, but its priority may be any text without a pipe."
+    }
+   },
+   "by": "Opus (SZ-3), checked by reading the code at 06ee88e",
+   "on": "2026-12-07"
+  },
+  "L5-sk-clean": {
+   "text": "af34a61b2f7ed515",
+   "anchors": {
+    "autodev/pipeline/skill_manager.py::SkillManager._clean_workspace_skills": {
+     "fp": "507b5b2779baadbd",
+     "plain": "Deletes the agent's whole skills folder and creates it again empty. Returns true on success, or false with a warning if the folder could not be cleaned."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-sk-mapping": {
+   "text": "b1ada60c60317404",
+   "anchors": {
+    "autodev/pipeline/skill_manager.py::SkillManager.inject_skill": {
+     "fp": "b0a645ea973f6b0f",
+     "plain": "Empties the agent's skills folder, then looks up the phase id's part before the first hyphen in the mapping and copies in that skill. Copies nothing if skills are off, the id is empty or the prefix is unlisted."
+    },
+    "autodev/pipeline/skill_manager.py::SkillManager._load_mapping": {
+     "fp": "6b7b8f4207d2ee01",
+     "plain": "Reads skill_mapping.yaml into a lookup table with upper-case keys. Returns an empty table, so no skills load, if the file is missing, cannot be parsed or the YAML library is not installed."
+    },
+    "autodev/config/skill_mapping.yaml~If a phase subsystem is not listed here, no skill is loaded": {
+     "fp": "b508f8b289a1f356",
+     "plain": "A comment in the mapping file stating that a phase whose prefix is not listed gets no skill."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-sp-defaults": {
+   "text": "1ba0c74532183864",
+   "anchors": {
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~\"AUTODEV_STALL_TIMEOUT_EXECUTOR\", \"300\"": {
+     "fp": "fe887a455de6bb70",
+     "plain": "Sets how long the executor may go silent after its first activity before it counts as stalled: 300 seconds by default, unless the AUTODEV_STALL_TIMEOUT_EXECUTOR setting gives another number."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~\"AUTODEV_STARTUP_GRACE_EXECUTOR\", \"600\"": {
+     "fp": "232fef64da1ebf01",
+     "plain": "Sets how long the executor has to show its first activity: 600 seconds by default, unless the AUTODEV_STARTUP_GRACE_EXECUTOR setting gives another number."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.run~_infra_backstop_seconds(\"AUTODEV_INFRA_BACKSTOP_EXECUTOR\", \"4500\")": {
+     "fp": "66764af99b2acddf",
+     "plain": "Sets the hard limit on one executor attempt, even while it is still active: 4500 seconds by default, unless the AUTODEV_INFRA_BACKSTOP_EXECUTOR setting gives another number."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-sp-reasons": {
+   "text": "c5a73248b0dccd3c",
+   "anchors": {
+    "autodev/pipeline/sentinel_poller.py::POLL_REASONS": {
+     "fp": "7fb750de25a0b131",
+     "plain": "The fixed set of six reasons a wait for an agent can end: succeeded, stalled, no_first_activity, stopped, timeout and tool_loop."
+    }
+   },
+   "by": "Fable (P1, checked against the code at 06ee88e; the auditor has not run yet)",
+   "on": "2026-11-25"
+  },
+  "L5-ut-error-code": {
+   "text": "7a013ed97f41d524",
+   "anchors": {
+    "autodev/pipeline/gate_scripts/utils.py::record_error_code_only": {
+     "fp": "dd8219ecf7ead498",
+     "plain": "Writes the gate's error code as last_error_code in phase_state.json, without touching any retry counter. Saves a detail note in the same write when asked. Skips the write if the state file is corrupt."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  },
+  "L5-wh-post": {
+   "text": "b09fdd003bfd2567",
+   "anchors": {
+    "autodev/pipeline/webhook_client.py::invoke_agent_webhook": {
+     "fp": "545cfdf88e0a9844",
+     "plain": "Sends a POST to the hooks address, by default http://localhost:18789/hooks/agent, asking OpenClaw to queue the named agent. Returns SUCCESS, or an error status; busy or unreachable servers get three tries 30 seconds apart."
+    },
+    "autodev/pipeline/orchestrator.py::Orchestrator.load_config~/hooks/agent": {
+     "fp": "e5a022a05810a265",
+     "plain": "Sets the address used to wake agents. Unless the config file gives one, it is http://127.0.0.1 plus the gateway port, 18789 by default, plus /hooks/agent."
+    }
+   },
+   "by": "X (true in his review of 2026-11-25)",
+   "on": "2026-11-25"
+  }
+ }
+}

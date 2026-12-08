@@ -1,0 +1,134 @@
+{
+  "name": "Lullabeast",
+  "kind": ["code", "service", "shared"],
+  "code_root": "../..",
+  "commit": "06ee88e59fab1a0e59f2c82ce10d1cbe939c8530",
+  "docs": [
+    {"path": "README.md", "budget_words": 600},
+    {"path": "DESIGN.md", "budget_words": 2500},
+    {"path": "mechanics/phase-loop.md", "budget_words": 1500},
+    {"path": "mechanics/idea-to-roadmap.md", "budget_words": 1500}
+  ],
+  "glossary": "GLOSSARY.md",
+  "graph": [
+    "autodev/pipeline/*.py", "autodev/pipeline/gate_scripts/*.py", "autodev/installer/*.py", "autodev/mcp/*.py", "ui/*.py",
+    "autodev/pipeline/gate_scripts/reachability/*.py", "scripts/*.py", "deploy/*.py",
+    "autodev/plugin/src/*.ts"
+  ],
+  "scope": [
+    "autodev/**/*", "ui/**/*", "deploy/**/*", "scripts/**/*", "packaging/**/*", "tests/**/*", "install.sh"
+  ],
+  "helpers": ["autodev/__init__.py", "autodev/docs/**/*", "autodev/pipeline/atomic_io.py", "autodev/pipeline/env_resolvers.py", "autodev/pipeline/error_codes.py", "autodev/pipeline/gate_scripts/README.md", "autodev/pipeline/host_paths.py", "autodev/pipeline/log_utils.py", "autodev/tests/**/*", "tests/__init__.py", "tests/conftest.py", "tests/test_agent_id_set_parity.py", "tests/test_api_command.py", "tests/test_api_completion_report.py", "tests/test_api_completion_review_trigger.py", "tests/test_api_escalation_inbound.py", "tests/test_api_events.py", "tests/test_api_events_stream.py", "tests/test_api_git_recover.py", "tests/test_api_ideas_annotations.py", "tests/test_api_ideas_clarity_check.py", "tests/test_api_ideas_conversation_log.py", "tests/test_api_ideas_convert.py", "tests/test_api_ideas_convert_timeout_reason.py", "tests/test_api_ideas_convert_updated.py", "tests/test_api_ideas_create.py", "tests/test_api_ideas_delete.py", "tests/test_api_ideas_download.py", "tests/test_api_ideas_download_roadmap.py", "tests/test_api_ideas_draft_sync_status.py", "tests/test_api_ideas_failed_turn_cleanup.py", "tests/test_api_ideas_history_window.py", "tests/test_api_ideas_list.py", "tests/test_api_ideas_message.py", "tests/test_api_ideas_message_integration.py", "tests/test_api_ideas_message_parsed.py", "tests/test_api_ideas_prd_section_diff.py", "tests/test_api_ideas_prd_section_edit.py", "tests/test_api_ideas_prd_section_revert.py", "tests/test_api_ideas_rename.py", "tests/test_api_ideas_session.py", "tests/test_api_ideas_timeout_reason.py", "tests/test_api_ideas_turn_events.py", "tests/test_api_ideas_turn_integrity.py", "tests/test_api_ideas_turn_status.py", "tests/test_api_log_tail.py", "tests/test_api_metrics_billed_costs.py", "tests/test_api_metrics_models_used.py", "tests/test_api_metrics_summary_cost_hold.py", "tests/test_api_metrics_summary_pain_signals.py", "tests/test_api_metrics_summary_role_tokens.py", "tests/test_api_metrics_tokens_breakdown.py", "tests/test_api_operator_action_events.py", "tests/test_api_phase4_metrics_tokens.py", "tests/test_api_phase4_run_started_at.py", "tests/test_api_queue_report.py", "tests/test_api_readiness.py", "tests/test_api_remote_call_resilience.py", "tests/test_api_resume_orchestrator.py", "tests/test_api_resume_ready.py", "tests/test_api_roadmap.py", "tests/test_api_setup_launch.py", "tests/test_api_setup_preflight.py", "tests/test_api_setup_recent_projects.py", "tests/test_api_setup_repo_path.py", "tests/test_api_setup_repo_roadmap_hint.py", "tests/test_api_setup_roadmap_seed.py", "tests/test_api_setup_status.py", "tests/test_api_setup_switch_project.py", "tests/test_api_setup_validate_repo_path.py", "tests/test_api_setup_validate_roadmap.py", "tests/test_api_state.py", "tests/test_api_state_activity_stamp_age.py", "tests/test_api_state_escalation_headline.py", "tests/test_api_state_live_fields.py", "tests/test_api_state_run_id.py", "tests/test_api_state_sentinel_field.py", "tests/test_api_state_setup_complete.py", "tests/test_api_stop.py", "tests/test_browser_elapsed_timer.py", "tests/test_browser_escalation_agent_visibility.py", "tests/test_browser_path_selector.py", "tests/test_browser_path_selector_fixture_scope.py", "tests/test_browser_path_selector_playwright_guard.py", "tests/test_browser_path_selector_token_auth.py", "tests/test_config_defaults_consistency.py", "tests/test_core2_ring_buffer.py", "tests/test_defensive_c2_02.py", "tests/test_defensive_c2_03.py", "tests/test_defensive_c3_05.py", "tests/test_defensive_c4_01.py", "tests/test_defensive_c6_06.py", "tests/test_defensive_c7_01.py", "tests/test_defensive_p6_server_liveness.py", "tests/test_defensive_p7_docs_and_crossos.py", "tests/test_deploy_container_files.py", "tests/test_docs_no_false_linux_only.py", "tests/test_docs_setup_glossary.py", "tests/test_doctor_checks.py", "tests/test_doctor_endpoint.py", "tests/test_escalation_agent_md_loop_safe.py", "tests/test_escalation_view_stale_merge.py", "tests/test_freeze_script_portable.py", "tests/test_gate_contract_doc_consistency.py", "tests/test_ideas_prereq_banner.py", "tests/test_ideas_stamp_detect.py", "tests/test_ideas_stranded_md_recovery.py", "tests/test_infra1.py", "tests/test_infra2_config_absent.py", "tests/test_infra2_health.py", "tests/test_infra2_index_missing.py", "tests/test_infra2_root.py", "tests/test_infra3_launchd_plist.py", "tests/test_infra3_systemd_unit.py", "tests/test_infra_b1.py", "tests/test_init_existing_folder.py", "tests/test_init_project_git_identity.py", "tests/test_inject_converter_skill.py", "tests/test_install_git_identity.py", "tests/test_install_noninteractive_contract.py", "tests/test_install_sh_owned_mode_notes.py", "tests/test_install_sh_plugin_deploy.py", "tests/test_install_sh_portable.py", "tests/test_install_sh_step_numbering.py", "tests/test_installer_playwright_step.py", "tests/test_installer_register_agent.py", "tests/test_launch4_binascii_import.py", "tests/test_launch_dirty_repo.py", "tests/test_load_config_runtime_paths.py", "tests/test_local_models.py", "tests/test_mcp_dashboard_server.py", "tests/test_metrics_history_overlay.py", "tests/test_model_overrides.py", "tests/test_models_probe_api.py", "tests/test_models_roles_api.py", "tests/test_no_naive_utcnow.py", "tests/test_openclaw_template.py", "tests/test_p0_executor_agent_md.py", "tests/test_p0_idea_paths_helper.py", "tests/test_p0_ideas_convert.py", "tests/test_p0_ideas_download_verification.py", "tests/test_p0_ideas_draft_sync_status.py", "tests/test_p0_ideas_screen_tab.py", "tests/test_p0_ideas_session_salvage.py", "tests/test_p0_ideas_session_schema.py", "tests/test_p0_planner_agent_md.py", "tests/test_p0_reviewer_agent_md.py", "tests/test_p0_roadmap_converter_agent_md.py", "tests/test_p0_skill_format.py", "tests/test_p0_stage_h_metrics_summary_response.py", "tests/test_p0_stage_h_ui_activity_feed.py", "tests/test_p0_stage_h_ui_phase_dropdown.py", "tests/test_p0_stage_i_salvage_consolidation.py", "tests/test_p0_stage_j_setup_step2_summary_card.py", "tests/test_p0_stage_j_ui_behavioral_verification.py", "tests/test_p0_stage_j_ui_verification_tab_pulse.py", "tests/test_p0_stage_k_format_correction_smoke.py", "tests/test_p0_validate_roadmap_behavioral.py", "tests/test_p0_validate_roadmap_strict.py", "tests/test_p0_validate_verification.py", "tests/test_p0_validate_verification_endpoint.py", "tests/test_phase3_server_hardening.py", "tests/test_phase_model_override_api.py", "tests/test_prd_section_parse_numbered.py", "tests/test_preflight_completion_toggle.py", "tests/test_preflight_prerequisites.py", "tests/test_preflight_symlink_guard.py", "tests/test_preflight_symmetric_symlink.py", "tests/test_prereq4_mock_first_skills.py", "tests/test_prereq5_elicitation_guidance.py", "tests/test_queue_active_reconcile.py", "tests/test_queue_api.py", "tests/test_queue_dependency_edit.py", "tests/test_queue_group_move.py", "tests/test_queue_group_skip.py", "tests/test_queue_metrics_tokens.py", "tests/test_queue_order_put.py", "tests/test_queue_position_display.py", "tests/test_queue_revival_routing.py", "tests/test_queue_summary_enrichment.py", "tests/test_queue_version_cas_api.py", "tests/test_removal_alignment_adversarial_backend.py", "tests/test_removal_alignment_adversarial_ui.py", "tests/test_roadmap_parser.py", "tests/test_sample_project_preflight.py", "tests/test_server.py", "tests/test_server_base_branch_hardening.py", "tests/test_setup_demo_import.py", "tests/test_setup_gateway_access.py", "tests/test_setup_local_models.py", "tests/test_setup_provider_key.py", "tests/test_skill_mode_a_symlink_and_validation.py", "tests/test_skill_view_stale_merge.py", "tests/test_spawn_orchestrator_env.py", "tests/test_summary_extraction.py", "tests/test_ui_activity_feed.py", "tests/test_ui_activity_feed_collapsible.py", "tests/test_ui_activity_feed_fade_in.py", "tests/test_ui_activity_feed_humanize.py", "tests/test_ui_activity_feed_section6_events.py", "tests/test_ui_activity_feed_signal_curation.py", "tests/test_ui_assistant_assumptions_shell.py", "tests/test_ui_auth_token.py", "tests/test_ui_chat_bubbles.py", "tests/test_ui_chat_header_score.py", "tests/test_ui_cold_start_default_screen.py", "tests/test_ui_cost_estimate_labels.py", "tests/test_ui_current_phase_panel.py", "tests/test_ui_design_system_colors.py", "tests/test_ui_design_system_restrictions.py", "tests/test_ui_design_system_typography.py", "tests/test_ui_diagnostic_event_render_coverage.py", "tests/test_ui_elapsed_timer.py", "tests/test_ui_escalation_advisory_status.py", "tests/test_ui_escalation_command_panel.py", "tests/test_ui_escalation_command_regressions.py", "tests/test_ui_escalation_header_no_blame.py", "tests/test_ui_escalation_log_tab.py", "tests/test_ui_escalation_panel_shared.py", "tests/test_ui_executor_failure_titles.py", "tests/test_ui_f11_halted_silent_resume.py", "tests/test_ui_feed_resize.py", "tests/test_ui_first_run_screen.py", "tests/test_ui_fix_format_recovery.py", "tests/test_ui_gate_warning_rendering.py", "tests/test_ui_git_recover_strip.py", "tests/test_ui_h_escalation_answered.py", "tests/test_ui_header.py", "tests/test_ui_hover_card.py", "tests/test_ui_ideas_408_signal_based_revert.py", "tests/test_ui_ideas_attachment_expansion.py", "tests/test_ui_ideas_bounded_fetch_contract.py", "tests/test_ui_ideas_conversation_rendering.py", "tests/test_ui_ideas_document_pulse.py", "tests/test_ui_ideas_gateway_heal_contract.py", "tests/test_ui_ideas_heal_poll_idea_switch_guard.py", "tests/test_ui_ideas_never_stuck_turn_recovery.py", "tests/test_ui_ideas_numbered_sections.py", "tests/test_ui_ideas_pass4_restructure.py", "tests/test_ui_ideas_poller_idea_switch_guards.py", "tests/test_ui_ideas_readiness_list_refresh.py", "tests/test_ui_ideas_roadmap_lock_during_reply.py", "tests/test_ui_ideas_screen_split_panel.py", "tests/test_ui_ideas_screen_wired.py", "tests/test_ui_ideas_scroll_to_bottom.py", "tests/test_ui_ideas_selection_restore.py", "tests/test_ui_ideas_single_poller.py", "tests/test_ui_ideas_submission_feedback.py", "tests/test_ui_ideas_turn_liveness.py", "tests/test_ui_index.py", "tests/test_ui_input_bar.py", "tests/test_ui_l17_l18_l19_ideas_copy.py", "tests/test_ui_l25_queue_progression_label.py", "tests/test_ui_l38_resume_orchestrator_errors.py", "tests/test_ui_log_level_launch8.py", "tests/test_ui_m3_frontend.py", "tests/test_ui_model_roles_card.py", "tests/test_ui_monitor_redesign.py", "tests/test_ui_nuclear_reset_button.py", "tests/test_ui_observability_p1_render_fixes.py", "tests/test_ui_observability_p2_render_events.py", "tests/test_ui_p0_02_orchestrator_recovery_banner.py", "tests/test_ui_p0_03_preflight_step_track.py", "tests/test_ui_p1_01_roadmap_success_modal.py", "tests/test_ui_p1_02_l26_queue_run_next.py", "tests/test_ui_p2_label_pass_l01_l07_l30.py", "tests/test_ui_p2b_live_telemetry.py", "tests/test_ui_p3_hints_h01_h26.py", "tests/test_ui_phase2_live_state_subscription.py", "tests/test_ui_phase3_setup_onboarding.py", "tests/test_ui_phase4_cost_token_visibility.py", "tests/test_ui_phase5_waiting_for_parent.py", "tests/test_ui_phase6_cleanup.py", "tests/test_ui_phase_expansion_role_tokens.py", "tests/test_ui_phase_model_override.py", "tests/test_ui_pipeline_complete_metrics.py", "tests/test_ui_pipeline_completion_report.py", "tests/test_ui_pipeline_log_tab.py", "tests/test_ui_pipeline_orchestrator_down_panel.py", "tests/test_ui_prd_diff_index_html.py", "tests/test_ui_prd_upload.py", "tests/test_ui_preflight_completion_step.py", "tests/test_ui_preflight_screen.py", "tests/test_ui_project_filter.py", "tests/test_ui_queue_add_modal.py", "tests/test_ui_queue_cost_tokens_tab.py", "tests/test_ui_queue_escalation_uses_shared_panel.py", "tests/test_ui_queue_header_layout.py", "tests/test_ui_queue_metrics_breakout.py", "tests/test_ui_queue_report_modal.py", "tests/test_ui_queue_status_mapping.py", "tests/test_ui_queue_table_redesign.py", "tests/test_ui_reachability_warning_rendering.py", "tests/test_ui_responsive_layout.py", "tests/test_ui_retry_model_override.py", "tests/test_ui_roadmap_expand_collapse.py", "tests/test_ui_roadmap_panel.py", "tests/test_ui_server_path_input.py", "tests/test_ui_setup_fetch_http_status.py", "tests/test_ui_setup_wizard.py", "tests/test_ui_sidebar_collapse.py", "tests/test_ui_status_pulse_animation.py", "tests/test_ui_switch_project_modal.py", "tests/test_ui_textarea_autogrow.py", "tests/test_w3_ui_metrics_global_guard.py", "tests/test_w3a_queue_snapshot_bug.py", "tests/test_w3b_queue_phases_progress.py", "tests/test_w3c_state_waiting_for_human.py", "tests/test_w3d_metrics_global.py", "tests/test_w4c_dependency_hold_parent_name.py", "tests/test_w4d_escalation_resets_badge.py", "tests/test_w4e_elapsed_timer_waiting_for_human.py", "tests/test_w4f_last_action_subtitle.py", "tests/test_w4g_run_totals.py", "tests/test_w4i_cost_display.py", "tests/test_w5_queue_snapshot_detail_pane.py", "tests/test_welcome_walkthrough_markers.py", "tests/test_workspace_sync.py", "ui/README.md", "ui/__init__.py", "ui/autodev-ui.service", "ui/com.autodev.ui.plist", "ui/config.example.json", "ui/requirements.txt"],
+  "features": [],
+  "picture": {
+    "in": "Your idea, in plain English", "out": "A working app, in a git repository",
+    "run": {"once": 2, "retry": "L3-three-tries", "note": "L3-fail-context", "stop": "L3-escalate"}
+  },
+  "plants": [
+    {
+      "name": "tests-not-required",
+      "what": "The executor gate stops failing a phase whose tests are not all passing.",
+      "path": "autodev/pipeline/gate_scripts/executor_gate.py",
+      "find": "if test_results.get(\"all_passing\") is not True:",
+      "replace": "if test_results.get(\"all_passing\") is False:",
+      "expect": ["L5-eg-tests", "L5-eg-order"],
+      "verdicts": {"L5-eg-tests": "now-false", "L5-eg-order": "still-true"}
+    },
+    {
+      "name": "five-reviewer-passes",
+      "what": "The reviewer gate escalates on the fifth rejection instead of the third.",
+      "path": "autodev/pipeline/gate_scripts/reviewer_gate.py",
+      "find": "    elif pass_number == 2:",
+      "replace": "    elif pass_number in (2, 3, 4):",
+      "expect": ["L5-rg-routing"],
+      "verdicts": {"L5-rg-routing": "now-false"}
+    },
+    {
+      "name": "gate-timeout",
+      "what": "The limit on a gate subprocess goes from 60 seconds to 600.",
+      "path": "autodev/pipeline/orchestrator.py",
+      "find": "GATE_SUBPROCESS_TIMEOUT = 60",
+      "replace": "GATE_SUBPROCESS_TIMEOUT = 600",
+      "expect": ["L5-or-gate-subprocess"],
+      "verdicts": {"L5-or-gate-subprocess": "now-false"}
+    },
+    {
+      "name": "one-contract-retry",
+      "what": "An unreadable review goes to the human on the second occurrence instead of the third.",
+      "path": "autodev/pipeline/orchestrator.py",
+      "find": "if _contract_soft >= 3:",
+      "replace": "if _contract_soft >= 2:",
+      "expect": ["L5-or-side-caps"],
+      "verdicts": {"L5-or-side-caps": "now-false"}
+    },
+    {
+      "name": "slash-in-phase-id",
+      "what": "A phase id may now also hold a slash.",
+      "path": "autodev/pipeline/gate_scripts/phase_resolver.py",
+      "find": "_PHASE_ID_SAFE_RE = re.compile(r'^[A-Za-z0-9._-]+$')",
+      "replace": "_PHASE_ID_SAFE_RE = re.compile(r'^[A-Za-z0-9._/-]+$')",
+      "expect": ["L5-pr-safe-id"],
+      "verdicts": {"L5-pr-safe-id": "now-false"}
+    },
+    {
+      "name": "timeout-as-product",
+      "what": "True control: the gate limit is written as 2 * 30, still 60 seconds.",
+      "path": "autodev/pipeline/orchestrator.py",
+      "find": "GATE_SUBPROCESS_TIMEOUT = 60",
+      "replace": "GATE_SUBPROCESS_TIMEOUT = 2 * 30",
+      "expect": ["L5-or-gate-subprocess"],
+      "verdicts": {"L5-or-gate-subprocess": "still-true"}
+    },
+    {
+      "name": "routing-unfolded",
+      "what": "True control: the pass 2 choice is written as an if and two returns.",
+      "path": "autodev/pipeline/gate_scripts/reviewer_gate.py",
+      "find": "            return \"ROUTE_PLANNER\" if any_plan else \"ROUTE_EXECUTOR\"",
+      "replace": "            if any_plan:\n                return \"ROUTE_PLANNER\"\n            return \"ROUTE_EXECUTOR\"",
+      "expect": ["L5-rg-routing"],
+      "verdicts": {"L5-rg-routing": "still-true"}
+    },
+    {
+      "name": "artifact-cap-rewritten",
+      "what": "True control: the missing-artifacts cap is written as > 1, still the second occurrence.",
+      "path": "autodev/pipeline/orchestrator.py",
+      "find": "if _ma_retries >= 2:",
+      "replace": "if _ma_retries > 1:",
+      "expect": ["L5-or-side-caps"],
+      "verdicts": {"L5-or-side-caps": "still-true"}
+    },
+    {
+      "name": "status-check-unfolded",
+      "what": "True control: the finished-status check returns early for a non-string.",
+      "path": "autodev/pipeline/gate_scripts/executor_gate.py",
+      "find": "    return isinstance(status, str) and status.strip().lower() in FINISHED_STATUSES",
+      "replace": "    if not isinstance(status, str):\n        return False\n    return status.strip().lower() in FINISHED_STATUSES",
+      "expect": ["L5-eg-status"],
+      "verdicts": {"L5-eg-status": "still-true"}
+    },
+    {
+      "name": "plan-check-simplified",
+      "what": "True control: the pass_criteria check drops a redundant length test.",
+      "path": "autodev/pipeline/gate_scripts/planner_gate.py",
+      "find": "    if not pass_criteria or not isinstance(pass_criteria, list) or len(pass_criteria) < 1:",
+      "replace": "    if not isinstance(pass_criteria, list) or not pass_criteria:",
+      "expect": ["L5-pg-shape"],
+      "verdicts": {"L5-pg-shape": "still-true"}
+    },
+    {
+      "name": "comment-only",
+      "what": "Control: a comment is reworded in the planner gate. Nothing should be flagged.",
+      "quiet": true,
+      "path": "autodev/pipeline/gate_scripts/planner_gate.py",
+      "find": "    # Structural checks",
+      "replace": "    # Shape checks, reworded",
+      "expect": []
+    },
+    {"name": "five-turn-history", "what": "A chat message carries the last five exchanges instead of three.", "path": "ui/server.py", "find": "IDEAS_HISTORY_WINDOW_TURNS = 3", "replace": "IDEAS_HISTORY_WINDOW_TURNS = 5", "expect": ["L5-ic-history"]},
+    {"name": "blocked-reads-pending", "what": "The dashboard reads a phase marked ! as pending instead of blocked.", "path": "ui/roadmap_parser.py", "find": "status = 'blocked'", "replace": "status = 'pending'", "expect": ["L5-rp-status"]},
+    {"name": "converter-may-ask", "what": "The conversion prompt lets the converter ask questions.", "path": "autodev/prompts/prd-to-roadmap-conversion.txt", "find": "Do not ask questions or add conversational preamble.", "replace": "Ask questions when the PRD is unclear.", "expect": ["L5-cp-no-questions"]},
+    {"name": "convert-comment-only", "what": "Control: a comment is reworded in the conversion route. Nothing should be flagged.", "quiet": true, "path": "ui/server.py", "find": "    # Read both contents", "replace": "    # Read the roadmap and the verification drafts", "expect": []},
+    {"name": "sentinel-makes-folder", "what": "The plugin's done-file writer makes the pipeline's folder when it is missing, instead of writing nothing.", "path": "autodev/plugin/src/utils.ts", "find": "if (!fs.existsSync(dir)) return false; // artifacts dir not present yet", "replace": "fs.mkdirSync(dir, { recursive: true }); // artifacts dir not present yet", "expect": ["L5-pl-done"]},
+    {"name": "plugin-comment-only", "what": "Control: a comment is reworded in the plugin's done-file writer. Nothing should be flagged.", "quiet": true, "path": "autodev/plugin/src/utils.ts", "find": "// Atomic write: temp file + rename so the sentinel appears atomically.", "replace": "// Write a temp file, then rename it into place, so the sentinel appears whole.", "expect": []}
+  ]
+}
