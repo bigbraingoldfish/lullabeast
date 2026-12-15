@@ -10,7 +10,8 @@ This project follows [Semantic Versioning](https://semver.org/). Format follows 
 - **Refresh a local server's models from Settings.** Models you load or remove on your local server after setup reach the pickers from Settings → Model roles, without restarting the container. It won't drop a model an agent is still assigned to.
 
 ### Changed
-- **The OpenRouter picker keeps each family's latest two versions.** It adds DeepSeek V4.1 Flash 1214, MiniMax M4, GLM 5.4 and Qwen4 35B A3B beside the models it already shipped, each with its OpenRouter price, context window and image support. Defaults are unchanged.
+- **The OpenRouter picker keeps each family's latest two versions.** It adds DeepSeek V4.1 Flash 1214, MiniMax M4, GLM 5.4 and Qwen4 35B A3B beside the models it already shipped, each with its OpenRouter price, context window and image support.
+- **The executor, reviewer, prd-creator and escalation agents default to DeepSeek V4.1 Flash 1214**, at the same $0.15/$0.60 per million tokens as 1017, which stays in the picker. Roles you set in `.env` or the dashboard keep their model.
 
 ## [1.2.0] - 2026-11-09
 

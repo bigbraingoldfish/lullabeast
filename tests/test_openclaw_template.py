@@ -249,15 +249,16 @@ class TestModelPricing:
         # latest model; the image roles (executor, reviewer, prd-creator) run on
         # DeepSeek V4.1 Flash, the cheap image-capable model the project is
         # built around, instead of Kimi K3.1 Pro at $2/$10 per million tokens.
-        # X, 2026-11-09: escalation runs on DeepSeek V4.1 Flash too. A change
+        # X, 2026-11-09: escalation runs on DeepSeek V4.1 Flash too.
+        # X, 2026-12-15: those four roles move to its 1214 version. A change
         # here is a deliberate default decision.
         assert TEMPLATE_MODEL_DEFAULTS == {
             "PLANNER_MODEL": "openrouter/z-ai/glm-5.3",
-            "EXECUTOR_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1017",
-            "REVIEWER_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1017",
-            "PRD_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+            "EXECUTOR_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+            "REVIEWER_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+            "PRD_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1214",
             "ROADMAP_MODEL": "openrouter/z-ai/glm-5.3",
-            "ESCALATION_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+            "ESCALATION_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1214",
         }
 
     def test_shipped_set_is_the_picker(self):

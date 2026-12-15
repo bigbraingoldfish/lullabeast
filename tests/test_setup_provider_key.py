@@ -346,7 +346,7 @@ def _oc_root(tmp_path: Path) -> str:
                     "providers": {
                         "openrouter": {
                             "models": [
-                                {"id": "deepseek/deepseek-v4.1-flash-1017", "input": ["text", "image"]},
+                                {"id": "deepseek/deepseek-v4.1-flash-1214", "input": ["text", "image"]},
                                 {"id": "moonshotai/kimi-k3.1-pro", "input": ["text", "image"]},
                                 {"id": "z-ai/glm-5.3", "input": ["text"]},
                             ]
@@ -559,7 +559,7 @@ class TestProviderKeyProperties:
                 "provider": "openrouter",
                 "key": "abc123456",
                 "properties": {
-                    "openrouter/deepseek/deepseek-v4.1-flash-1017": {"input": ["text"]}
+                    "openrouter/deepseek/deepseek-v4.1-flash-1214": {"input": ["text"]}
                 },
             },
         )

@@ -19,7 +19,7 @@ Warnings go to stderr so install.sh can use stdout | tail -1 for status.
 Model selection (shared for new coding agents; escalation uses the same default but
 gets PIPELINE-SPEC tool policy: read/write only):
     1) Copy from prd-creator entry in agents.list if present with model.
-    2) Else if OpenRouter appears configured, use openrouter/deepseek/deepseek-v4.1-flash-1017.
+    2) Else if OpenRouter appears configured, use openrouter/deepseek/deepseek-v4.1-flash-1214.
     3) Else use agents.defaults.model if present, else the recommended id with warning.
 
 roadmap-converter copies per-agent ``tools`` from prd-creator when that entry defines
@@ -40,7 +40,7 @@ import tempfile
 # The pipeline default for the image roles (multimodal, cheap); must stay one
 # of the shipped, priced models in deploy/openclaw.template.json and match
 # openclaw_template.TEMPLATE_MODEL_DEFAULTS["EXECUTOR_MODEL"].
-RECOMMENDED_MODEL = "openrouter/deepseek/deepseek-v4.1-flash-1017"
+RECOMMENDED_MODEL = "openrouter/deepseek/deepseek-v4.1-flash-1214"
 
 # Canonical order for appending newly created entries (existing order preserved).
 AUTODEV_AGENT_IDS = (

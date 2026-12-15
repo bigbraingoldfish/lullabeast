@@ -56,7 +56,7 @@ TEMPLATE_PLACEHOLDER_RE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 
 # Audit-picked model defaults (deploy/CONFIG-AUDIT.md). One knob per agent
 # role. The executor, reviewer, and prd-creator picks are multimodal by
-# requirement — all default to deepseek-v4.1-flash-1017, a cheap model that
+# requirement — all default to deepseek-v4.1-flash-1214, a cheap model that
 # takes image input: the reviewer does screenshot-based visual verification
 # and the prd-creator reads Ideas chat attachments. Escalation defaults to it
 # too. PLANNER_MODEL also backs agents.defaults.model; the planner and
@@ -68,11 +68,11 @@ TEMPLATE_PLACEHOLDER_RE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 # default references).
 TEMPLATE_MODEL_DEFAULTS: dict[str, str] = {
     "PLANNER_MODEL": "openrouter/z-ai/glm-5.3",
-    "EXECUTOR_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1017",
-    "REVIEWER_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1017",
-    "PRD_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+    "EXECUTOR_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+    "REVIEWER_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+    "PRD_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1214",
     "ROADMAP_MODEL": "openrouter/z-ai/glm-5.3",
-    "ESCALATION_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+    "ESCALATION_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1214",
 }
 
 # Secrets with no sane default: rendering fails loud when these are unset.
