@@ -4,6 +4,11 @@ This project follows [Semantic Versioning](https://semver.org/). Format follows 
 
 > **Pre-1.0 development history.** Lullabeast was built across many TDD phases, each recorded in detail. The full, verbose engineering log — every fix, refactor, and decision, with internal phase tags (`P1 Stage *`, `T6.*`) and incident IDs — lives in **[`docs/archive/CHANGELOG-full.md`](docs/archive/CHANGELOG-full.md)**. That archive remains the system-of-record for the pre-release period. From `0.1.0` onward, this file carries concise, user-facing release notes.
 
+## [Unreleased]
+
+### Added
+- **Refresh a local server's models from Settings.** Models you load or remove on your local server after setup reach the pickers from Settings → Model roles, without restarting the container. It won't drop a model an agent is still assigned to.
+
 ## [1.2.0] - 2026-11-09
 
 The model-refresh and hardening release. DeepSeek V4.1 Flash leads the new defaults, the build loop is fixed against what live runs on them exposed, first boot is quiet, launching on an existing folder is safe, and completion reports work from your own computer.

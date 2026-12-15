@@ -310,7 +310,7 @@
         .ms-link:hover{color:var(--ll-brand);}
         .ms-link--dim{color:#8079a0;}
         .ms-link:disabled{opacity:.5;cursor:not-allowed;}
-        .ms-foot{display:flex;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--ll-border);}
+        .ms-foot{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--ll-border);}
         .ms-foot__sp{flex:1;}
         .ms-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;}
         .ms-modal__backdrop{position:absolute;inset:0;background:rgba(8,6,14,.78);}
@@ -14637,6 +14637,8 @@
              * assigned local model gets one bounded probe (recheckable). */
             const [probes, setProbes] = React.useState({});
             const probedRef = React.useRef(new Set());
+            /* Local refresh: null, or {state: "checking" | "ready" | "error", plan, message}. */
+            const [localCheck, setLocalCheck] = React.useState(null);
 
             const assignmentsFrom = (d) => {
                 const next = {};
@@ -14839,6 +14841,44 @@
                 }
             };
 
+            const checkLocalModels = () => {
+                setSavedNote("");
+                setLocalCheck({ state: "checking" });
+                fetch("/api/models/local")
+                    .then((r) => r.json().then((d) => {
+                        if (!r.ok) throw new Error(d.detail || `HTTP ${r.status}`);
+                        return d;
+                    }))
+                    .then((plan) => setLocalCheck({ state: "ready", plan }))
+                    .catch((e) => setLocalCheck({ state: "error", message: String(e && e.message ? e.message : e) }));
+            };
+
+            const applyLocalRefresh = async () => {
+                setSaveError("");
+                setNotApplied("");
+                setSaving(true);
+                try {
+                    const r = await fetch("/api/models/local/refresh", { method: "POST" });
+                    const d = await r.json().catch(() => ({}));
+                    if (!r.ok) {
+                        setLocalCheck({ state: "error", message: d.detail || "Could not refresh the local models." });
+                        return;
+                    }
+                    setLocalCheck(null);
+                    if (d.restarting) {
+                        attemptRef.current = {};
+                        setRestarting(true);
+                        startRestartPoll();
+                    } else {
+                        setSavedNote("Local models are already up to date.");
+                    }
+                } catch (_e) {
+                    setLocalCheck({ state: "error", message: "Network error while refreshing the local models." });
+                } finally {
+                    setSaving(false);
+                }
+            };
+
             const inputCls = "w-full text-sm bg-[#15121f] border border-[#2a2540] rounded px-3 py-2 text-slate-200";
             const knownRoles = Object.keys((data && data.roles) || {});
             const groupedRoles = MODEL_ROLE_GROUPS.reduce((acc, g) => acc.concat(g.roles), []);
@@ -14956,9 +14996,9 @@
                     <p className="header-text text-sm font-semibold text-slate-200">Model roles</p>
                     <p className="text-xs text-slate-500 leading-relaxed max-w-prose">
                         Each agent runs on a model from the catalog OpenClaw has registered.
-                        Tick one row, several, or all of them to assign in one move; adding
-                        or removing models and providers stays in OpenClaw (the gateway card
-                        above).
+                        Tick one row, several, or all of them to assign in one move. Adding
+                        or removing providers stays in OpenClaw (the gateway card above);
+                        a local server's models can be refreshed here.
                     </p>
                     {data && data.supported && pinnedRoles.length > 0 && (
                         <p className="text-xs text-amber-400 leading-relaxed max-w-prose" data-testid="model-roles-pinned-explainer">
@@ -15112,10 +15152,96 @@
                                     <span>{savedNote}</span>
                                 </div>
                             )}
+                            {localCheck && !restarting && (() => {
+                                const plan = localCheck.plan || {};
+                                const added = plan.added || [];
+                                const removed = plan.removed || [];
+                                const strandedRoles = Object.keys(plan.stranded || {});
+                                const roleLabel = (role) => (MODEL_ROLE_INFO[role] || { label: role }).label;
+                                const blocked = localCheck.state === "error" || (localCheck.state === "ready" && (!plan.reachable || strandedRoles.length > 0));
+                                return (
+                                    <div className={"ms-pending" + (blocked ? " ms-pending--blocked" : "")} data-testid="model-local-refresh">
+                                        {localCheck.state === "checking" && (
+                                            <p className="ms-pending__count" style={{ margin: 0 }}>Checking the local model server&hellip;</p>
+                                        )}
+                                        {localCheck.state === "error" && (
+                                            <p className="ms-pending__warn" style={{ margin: 0 }}>⚠ {localCheck.message}</p>
+                                        )}
+                                        {localCheck.state === "ready" && !plan.reachable && (
+                                            <p className="ms-pending__warn" style={{ margin: 0 }} data-testid="model-local-refresh-unreachable">
+                                                ⚠ {plan.url} did not answer. Start the server and check again.
+                                            </p>
+                                        )}
+                                        {localCheck.state === "ready" && plan.reachable && strandedRoles.length > 0 && (
+                                            <p className="ms-pending__warn" data-testid="model-local-refresh-stranded">
+                                                ⚠ {strandedRoles.map((role) => `${roleLabel(role)} uses ${plan.stranded[role]}`).join("; ")}, which
+                                                the server no longer serves. Load it again or move {strandedRoles.length === 1 ? "that agent" : "those agents"} to
+                                                another model, then check again.
+                                            </p>
+                                        )}
+                                        {localCheck.state === "ready" && plan.reachable && added.length === 0 && removed.length === 0 && (
+                                            <p className="ms-pending__count" style={{ margin: 0 }} data-testid="model-local-refresh-up-to-date">
+                                                ✓ Up to date: {plan.url} serves the {(plan.registered || []).length} local model{(plan.registered || []).length === 1 ? "" : "s"} already in the catalog.
+                                            </p>
+                                        )}
+                                        {localCheck.state === "ready" && plan.reachable && (added.length > 0 || removed.length > 0) && (
+                                            <div className="ms-diff" data-testid="model-local-refresh-diff">
+                                                {added.map((id) => (
+                                                    <div className="ms-diff__row" key={"+" + id}>
+                                                        <span className="ms-diff__role">New</span>
+                                                        <span className="ms-diff__to">local/{id}</span>
+                                                    </div>
+                                                ))}
+                                                {removed.map((id) => (
+                                                    <div className="ms-diff__row" key={"-" + id}>
+                                                        <span className="ms-diff__role">Gone</span>
+                                                        <span className="ms-diff__from">local/{id}</span>
+                                                    </div>
+                                                ))}
+                                                {added.length > 0 && (
+                                                    <p className="ms-diff__note">
+                                                        New models come in with what the server reports. Check their
+                                                        properties before you assign them.
+                                                    </p>
+                                                )}
+                                            </div>
+                                        )}
+                                        <div className="ms-pending__row">
+                                            <span className="ms-pending__sp"></span>
+                                            <button type="button" className="ms-btn ms-btn--ghost" disabled={saving} onClick={() => setLocalCheck(null)}>
+                                                Close
+                                            </button>
+                                            {localCheck.state === "ready" && plan.reachable && (added.length > 0 || removed.length > 0) && (
+                                                <button
+                                                    type="button"
+                                                    className="ms-btn ms-btn--primary"
+                                                    data-testid="model-local-refresh-apply"
+                                                    disabled={saving || strandedRoles.length > 0}
+                                                    onClick={applyLocalRefresh}
+                                                >
+                                                    {saving ? "Saving…" : "Apply and restart"}
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })()}
                             <div className="ms-foot">
                                 <button type="button" className="ms-link" data-testid="model-props-toggle" disabled={restarting} onClick={() => setPropsOpen(true)}>
                                     ⚙ Adjust model properties
                                 </button>
+                                {data.local_wired && (
+                                    <button
+                                        type="button"
+                                        className="ms-link"
+                                        data-testid="model-local-refresh-toggle"
+                                        disabled={restarting || saving || pendingCount > 0}
+                                        title={pendingCount > 0 ? "Apply or discard the pending changes first." : "Check the local model server for models loaded or removed since setup."}
+                                        onClick={checkLocalModels}
+                                    >
+                                        ↻ Refresh local models
+                                    </button>
+                                )}
                                 <span className="ms-foot__sp"></span>
                                 <button
                                     type="button"
@@ -15381,7 +15507,7 @@
                                 <div className="min-w-0 flex-1 space-y-2">
                                     <p className="header-text text-sm font-semibold text-slate-400">OpenClaw gateway</p>
                                     <p className="text-xs text-slate-500 leading-relaxed max-w-prose">
-                                        Adding or removing models and providers is managed in OpenClaw, not here.
+                                        Providers and cloud models are added or removed in OpenClaw, not here.
                                         The button opens its dashboard signed in. Setup and
                                         inspection notes:{" "}
                                         <a

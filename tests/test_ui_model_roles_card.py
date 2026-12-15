@@ -268,3 +268,40 @@ class TestRosterHonestyCues:
         assert "fetchModelProbe" in seg
         assert 'testid={`model-role-probe-${role}`}' in seg
         assert 'modelTier(entry) !== "local"' in seg
+
+
+class TestLocalModelRefresh:
+    """After setup, the card re-reads the wired local server: a check shows
+    what changed, and applying it restarts the gateway like any other save."""
+
+    def test_offered_only_when_a_local_server_is_wired(self):
+        seg = _card_segment()
+        assert 'data-testid="model-local-refresh-toggle"' in seg
+        assert "data.local_wired" in seg
+
+    def test_check_then_apply_endpoints(self):
+        seg = _card_segment()
+        assert '"/api/models/local"' in seg
+        assert '"/api/models/local/refresh"' in seg
+
+    def test_held_while_changes_are_pending(self):
+        seg = _card_segment()
+        toggle = seg[seg.index('data-testid="model-local-refresh-toggle"'):]
+        assert "pendingCount > 0" in toggle[:400]
+
+    def test_every_outcome_has_a_state(self):
+        seg = _card_segment()
+        for testid in (
+            "model-local-refresh",
+            "model-local-refresh-unreachable",
+            "model-local-refresh-stranded",
+            "model-local-refresh-up-to-date",
+            "model-local-refresh-diff",
+            "model-local-refresh-apply",
+        ):
+            assert f'data-testid="{testid}"' in seg
+
+    def test_apply_reuses_the_restart_poll(self):
+        seg = _card_segment()
+        body = seg[seg.index("const applyLocalRefresh"):]
+        assert "startRestartPoll()" in body[:1500]

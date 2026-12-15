@@ -226,7 +226,11 @@ key. To wire it up:
    pipeline turns). The boot log prints each model in the `local/<model-id>`
    form with the values it was wired with. Same-id fields already in the
    entry survive restarts, so a hand-tuned model is never regressed by a
-   reboot. Detection requires the server to answer `/v1/models`. Every
+   reboot. Detection requires the server to answer `/v1/models`. After
+   loading or removing a model on the server, **Refresh local models** under
+   Settings → Model roles re-reads it and applies the new list (a container
+   restart does the same). It refuses while an agent is assigned a model the
+   server no longer serves. Every
    registered model is also enabled for agent sessions
    (`agents.defaults.models` is synced to the provider registry on each
    boot), so anything the dashboard pickers offer, including per-phase

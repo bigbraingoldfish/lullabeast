@@ -8316,6 +8316,23 @@ _LOCAL_MODEL_MAX_TOKENS_CEILING = 1_048_576
 _LOCAL_MODEL_CONTEXT_CEILING = 16_777_216
 
 
+def _local_model_details(base_url: str, model_ids) -> dict:
+    """{model id: {context_window, reasoning, vision, suggested_max_tokens}} from
+    the server's family metadata endpoint (null = unknown); prefills the
+    confirm fields so a wired entry is complete, not a bare {id, name}."""
+    metadata = _local_models.probe_model_metadata(base_url, model_ids)
+    details = {}
+    for mid in model_ids:
+        md = metadata.get(mid) or {}
+        details[mid] = {
+            "context_window": md.get("context_window"),
+            "reasoning": md.get("reasoning"),
+            "vision": md.get("vision"),
+            "suggested_max_tokens": _local_models.derive_max_tokens(md.get("context_window")),
+        }
+    return details
+
+
 @app.get("/api/setup/local-models")
 def get_setup_local_models():
     """Probe the docker bridge host for local OpenAI-compatible model servers (B4).
@@ -8347,16 +8364,7 @@ def get_setup_local_models():
     out = []
     for s in servers:
         models = s.get("models") or []
-        metadata = _local_models.probe_model_metadata(s.get("base_url") or "", models)
-        details = {}
-        for mid in models:
-            md = metadata.get(mid) or {}
-            details[mid] = {
-                "context_window": md.get("context_window"),
-                "reasoning": md.get("reasoning"),
-                "vision": md.get("vision"),
-                "suggested_max_tokens": _local_models.derive_max_tokens(md.get("context_window")),
-            }
+        details = _local_model_details(s.get("base_url") or "", models)
         out.append(
             {"name": s.get("name"), "url": s.get("url"), "models": models, "details": details}
         )
@@ -9017,8 +9025,10 @@ def get_models_roles():
 
     Returns {"supported", "defaults", "roles": {role: {"model", "knob"}},
     "catalog": [{id, provider, name, input, contextWindow, maxTokens, cost,
-    reasoning, params}]}. ``supported`` false (bare metal) means read-only:
-    assignments render but saves are refused with a deploy/.env pointer.
+    reasoning, params}], "local_wired"}. ``local_wired`` says a local server is
+    wired, so its models can be refreshed. ``supported`` false (bare metal)
+    means read-only: assignments render but saves are refused with a
+    deploy/.env pointer.
     503 when openclaw.json is unavailable.
     """
     config = load_config()
@@ -9053,6 +9063,7 @@ def get_models_roles():
             for role, knob in _ROLE_KNOBS.items()
         },
         "catalog": _assemble_model_catalog(oc),
+        "local_wired": _local_provider(oc) is not None,
     }
 
 
@@ -9202,6 +9213,134 @@ async def put_models_properties(request: Request):
         ) from None
 
     return {"ok": True, "restarting": True}
+
+
+# ── local model refresh (Settings "Model roles" card) ─────────────────────────
+# Every config apply re-probes the wired local server and rebuilds
+# models.providers.local from what it serves (entrypoint
+# wire_or_probe_local_models). These endpoints preview that rebuild and request
+# it, refusing an apply that would strand a role or empty the list.
+
+
+def _local_provider(oc: dict) -> dict | None:
+    """The wired ``models.providers.local`` entry (one with a baseUrl), or None."""
+    provider = ((oc.get("models") or {}).get("providers") or {}).get(
+        _local_models.LOCAL_PROVIDER_ID
+    )
+    if isinstance(provider, dict) and isinstance(provider.get("baseUrl"), str) and provider["baseUrl"]:
+        return provider
+    return None
+
+
+def _local_refresh_plan(config: dict) -> dict:
+    """Compare the wired local server's live model list with the registered one."""
+    oc = _load_openclaw_with_overrides(config)
+    if oc is None:
+        raise HTTPException(
+            status_code=503,
+            detail="openclaw.json is unavailable; the local models cannot be read.",
+        )
+    provider = _local_provider(oc)
+    if provider is None:
+        return {"wired": False}
+    base_url = provider["baseUrl"]
+    registered = [
+        m["id"]
+        for m in provider.get("models") or []
+        if isinstance(m, dict) and isinstance(m.get("id"), str)
+    ]
+    live = _local_models.probe_openai_models(base_url)
+    plan = {
+        "wired": True,
+        "url": base_url,
+        "reachable": live is not None,
+        "live": live or [],
+        "registered": registered,
+        "added": [],
+        "removed": [],
+        "details": {},
+        "stranded": {},
+    }
+    if live is None:
+        return plan
+    plan["added"] = [m for m in live if m not in registered]
+    plan["removed"] = [m for m in registered if m not in live]
+    plan["details"] = _local_model_details(base_url, plan["added"])
+    gone = {f"{_local_models.LOCAL_PROVIDER_ID}/{m}" for m in plan["removed"]}
+    for agent in (oc.get("agents") or {}).get("list") or []:
+        role = agent.get("id") if isinstance(agent, dict) else None
+        model = _agent_primary(agent)
+        if role in _ROLE_KNOBS and model in gone:
+            plan["stranded"][role] = model
+    return plan
+
+
+@app.get("/api/models/local")
+def get_models_local():
+    """Preview a local model refresh: what the wired server serves now against
+    the registered models. {"wired": false} when no local server is wired;
+    otherwise {wired, supported, url, reachable, live, registered, added,
+    removed, details, stranded}, where ``stranded`` maps each role assigned to
+    a model the server no longer serves to that model."""
+    config = load_config()
+    plan = _local_refresh_plan(config)
+    plan["supported"] = _models_write_supported(config)
+    return plan
+
+
+@app.post("/api/models/local/refresh")
+def post_models_local_refresh():
+    """Re-read the wired local server: request the config apply that rebuilds
+    the local model list. No apply (and no gateway restart) when nothing
+    changed. 409 when the shared model-write guard refuses, no server is wired,
+    the server does not answer or lists no models (the rebuild would drop every
+    local model), or a role uses a model the server no longer serves.
+    On success: {"ok": true, "restarting": bool, "added": [...], "removed": [...]}.
+    """
+    config = load_config()
+    _guard_models_write(
+        config,
+        "Refreshing local models from the dashboard is not available on this "
+        "install. Restart the container to re-read the local server.",
+    )
+    plan = _local_refresh_plan(config)
+    if not plan["wired"]:
+        raise HTTPException(status_code=409, detail="No local model server is wired.")
+    url = plan["url"]
+    if not plan["reachable"]:
+        raise HTTPException(
+            status_code=409,
+            detail=f"{url} did not answer, so nothing was changed. Start the server and try again.",
+        )
+    if not plan["live"]:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"{url} lists no models, and refreshing now would remove every local "
+                "model. Load a model and try again."
+            ),
+        )
+    if plan["stranded"]:
+        uses = ", ".join(f"{role} uses {model}" for role, model in plan["stranded"].items())
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"{uses}, which {url} no longer serves. Load it again or move the "
+                "role to another model first."
+            ),
+        )
+    result = {"ok": True, "restarting": False, "added": plan["added"], "removed": plan["removed"]}
+    if not (plan["added"] or plan["removed"]):
+        return result
+    try:
+        _touch_apply_marker(config)
+    except OSError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Could not request a config apply ({exc.strerror or exc}). Restart the container instead.",
+        ) from None
+    result["restarting"] = True
+    return result
 
 
 # ── per-phase model override (pipeline monitor) ───────────────────────────────
