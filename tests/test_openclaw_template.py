@@ -260,30 +260,39 @@ class TestModelPricing:
             "ESCALATION_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1017",
         }
 
-    def test_shipped_set_is_the_nine_model_picker(self):
-        # X, 2026-11-03: every family in the picker (Qwen, MiniMax, Kimi, GLM,
-        # DeepSeek) ships its latest model plus its flash variant where
-        # OpenRouter lists one. Kimi has no flash variant, so 5 + 4 = 9. A
-        # change here should be a deliberate picker decision, not drift.
-        models = self._openrouter_models()
-        assert len(models) == 9
-        families = {mid.split("/", 1)[0] for mid in models}
-        assert families == {"qwen", "minimax", "moonshotai", "z-ai", "deepseek"}
-        flash = sorted(mid for mid in models if "flash" in mid)
-        assert [mid.split("/", 1)[0] for mid in flash] == [
-            "deepseek", "minimax", "qwen", "z-ai"
+    def test_shipped_set_is_the_picker(self):
+        # X, 2026-12-15: each popular family keeps its latest two versions plus
+        # its flash variant where OpenRouter lists one; DeepSeek's two are V4.1
+        # Flash 1214 and 1017, beside V4 Pro. A change here should be a
+        # deliberate picker decision, not drift.
+        assert sorted(self._openrouter_models()) == [
+            "deepseek/deepseek-v4-pro-0813",
+            "deepseek/deepseek-v4.1-flash-1017",
+            "deepseek/deepseek-v4.1-flash-1214",
+            "minimax/minimax-m3",
+            "minimax/minimax-m3.1-flash",
+            "minimax/minimax-m4",
+            "moonshotai/kimi-k3.1-pro",
+            "qwen/qwen3.8-27b",
+            "qwen/qwen3.8-flash",
+            "qwen/qwen4-35b-a3b",
+            "z-ai/glm-5.3",
+            "z-ai/glm-5.3-flash",
+            "z-ai/glm-5.4",
         ]
 
 
 class TestMinimaxRouting:
-    @pytest.mark.parametrize("mid", ["minimax/minimax-m3", "minimax/minimax-m3.1-flash"])
+    @pytest.mark.parametrize(
+        "mid", ["minimax/minimax-m4", "minimax/minimax-m3", "minimax/minimax-m3.1-flash"]
+    )
     def test_minimax_entries_carry_no_provider_pins(self, mid):
         # MiniMax models must not pin provider routing. `require_parameters: true`
         # made OpenRouter reject with 404 model_not_found whenever OpenClaw's
         # emitted param set had no single minimax-m3 endpoint supporting all of
         # it, so the agent silently never replied. Dropped from both template
         # locations; neither require_parameters nor ignore may return, and the
-        # M3.1 Flash entry follows the same rule.
+        # M4 and M3.1 Flash entries follow the same rule.
         data = _template()
         entry = next(
             m

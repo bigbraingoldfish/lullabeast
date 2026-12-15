@@ -10,6 +10,23 @@
         "api": "openai-completions",
         "models": [
           {
+            "id": "qwen/qwen4-35b-a3b",
+            "name": "Qwen4 35B A3B",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 0.03,
+              "output": 0.18,
+              "cacheRead": 0.0015,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 65536
+          },
+          {
             "id": "qwen/qwen3.8-27b",
             "name": "Qwen3.8 27B",
             "reasoning": true,
@@ -42,6 +59,23 @@
             },
             "contextWindow": 1000000,
             "maxTokens": 131072
+          },
+          {
+            "id": "minimax/minimax-m4",
+            "name": "MiniMax M4",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 0.8,
+              "output": 3.1,
+              "cacheRead": 0.05,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 524288
           },
           {
             "id": "minimax/minimax-m3",
@@ -95,6 +129,23 @@
             "maxTokens": 943718
           },
           {
+            "id": "z-ai/glm-5.4",
+            "name": "GLM 5.4",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 1.4,
+              "output": 4.4,
+              "cacheRead": 0.26,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1048576,
+            "maxTokens": 943718
+          },
+          {
             "id": "z-ai/glm-5.3",
             "name": "GLM 5.3",
             "reasoning": true,
@@ -126,6 +177,23 @@
             },
             "contextWindow": 1048576,
             "maxTokens": 131072
+          },
+          {
+            "id": "deepseek/deepseek-v4.1-flash-1214",
+            "name": "DeepSeek V4.1 Flash 1214",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 0.15,
+              "output": 0.6,
+              "cacheRead": 0.003,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1048576,
+            "maxTokens": 393216
           },
           {
             "id": "deepseek/deepseek-v4-pro-0813",

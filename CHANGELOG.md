@@ -9,6 +9,9 @@ This project follows [Semantic Versioning](https://semver.org/). Format follows 
 ### Added
 - **Refresh a local server's models from Settings.** Models you load or remove on your local server after setup reach the pickers from Settings → Model roles, without restarting the container. It won't drop a model an agent is still assigned to.
 
+### Changed
+- **The OpenRouter picker keeps each family's latest two versions.** It adds DeepSeek V4.1 Flash 1214, MiniMax M4, GLM 5.4 and Qwen4 35B A3B beside the models it already shipped, each with its OpenRouter price, context window and image support. Defaults are unchanged.
+
 ## [1.2.0] - 2026-11-09
 
 The model-refresh and hardening release. DeepSeek V4.1 Flash leads the new defaults, the build loop is fixed against what live runs on them exposed, first boot is quiet, launching on an existing folder is safe, and completion reports work from your own computer.
