@@ -219,14 +219,17 @@ key. To wire it up:
    server's own metadata endpoint (Ollama `/api/show`, llama.cpp `/props`,
    LM Studio `/api/v0/models`), and auto-generates the
    `models.providers.local` entry in `openclaw.json` with the mandatory
-   `apiKey: "no-key"`. Each model entry is written complete, not bare: the
+   `apiKey`: `"no-key"`, or `LOCAL_MODEL_API_KEY` for a server behind an
+   auth proxy (a GPU broker, LiteLLM, vLLM `--api-key`), which is also sent on
+   every probe. Each model entry is written complete, not bare: the
    probed context window, reasoning, and vision support where the server
    reports them, and always a working `maxTokens` (half the context window,
    capped at 16384; never OpenClaw's 8192 fallback, which truncates real
    pipeline turns). The boot log prints each model in the `local/<model-id>`
    form with the values it was wired with. Same-id fields already in the
    entry survive restarts, so a hand-tuned model is never regressed by a
-   reboot. Detection requires the server to answer `/v1/models`. After
+   reboot. Detection requires the server to answer `/v1/models`; a server
+   that doesn't answer at boot keeps the models already registered. After
    loading or removing a model on the server, **Refresh local models** under
    Settings → Model roles re-reads it and applies the new list (a container
    restart does the same). It refuses while an agent is assigned a model the

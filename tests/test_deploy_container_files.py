@@ -785,11 +785,21 @@ class TestSetupMode:
             "ANTHROPIC_API_KEY",
             "OPENROUTER_API_KEY",
             "LOCAL_MODEL_URL",
+            "LOCAL_MODEL_API_KEY",
             "LOCAL_MODEL_TUNING_TARGET",
             "PROVIDER_SETUP_SKIPPED",
             *TEMPLATE_MODEL_DEFAULTS,
         ):
             assert var in ENTRYPOINT, f"provider.env allowlist is missing {var}"
+
+    def test_local_wiring_sends_the_key_and_keeps_models_on_no_answer(self):
+        # A server behind an auth proxy needs LOCAL_MODEL_API_KEY on the probes
+        # and on the provider entry; one that doesn't answer at boot keeps the
+        # registered local models instead of wiping them.
+        assert 'os.environ.get("LOCAL_MODEL_API_KEY")' in ENTRYPOINT
+        assert "probe_openai_models(base, api_key=api_key)" in ENTRYPOINT
+        assert "local_models.model_ids_or_prior(current, probed)" in ENTRYPOINT
+        assert "merge_local_provider(current, entry, api_key=api_key)" in ENTRYPOINT
 
     def test_local_tuning_overrides_scoped_to_tuning_target(self):
         # Stage D: with per-role local assignments, the confirm-field overrides

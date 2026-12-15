@@ -115,10 +115,15 @@ def normalize_local_base_url(url: str) -> str:
     return value
 
 
-def _request_json(url: str, timeout: float, payload: dict = None):
-    """Bounded GET (or POST when ``payload`` is given) returning parsed JSON or None."""
+def _request_json(url: str, timeout: float, payload: dict = None, api_key: str | None = None):
+    """Bounded GET (or POST when ``payload`` is given) returning parsed JSON or None.
+
+    ``api_key`` goes out as a Bearer token, for servers behind an auth proxy.
+    """
     body = None
     headers = {"Accept": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
     if payload is not None:
         body = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json"
@@ -136,7 +141,7 @@ def _request_json(url: str, timeout: float, payload: dict = None):
         return None
 
 
-def probe_openai_models(base_url: str, timeout: float = DEFAULT_PROBE_TIMEOUT):
+def probe_openai_models(base_url: str, timeout: float = DEFAULT_PROBE_TIMEOUT, api_key: str | None = None):
     """Return the model-id list from ``GET <base_url>/models``, or ``None``.
 
     ``base_url`` must already end in ``/v1`` (use
@@ -145,7 +150,7 @@ def probe_openai_models(base_url: str, timeout: float = DEFAULT_PROBE_TIMEOUT):
     ``data`` model list. Never raises; an answering server with zero models
     returns ``[]`` (usable, nothing loaded yet).
     """
-    payload = _request_json(base_url.rstrip("/") + "/models", timeout)
+    payload = _request_json(base_url.rstrip("/") + "/models", timeout, api_key=api_key)
     if not isinstance(payload, dict):
         return None
     data = payload.get("data")
@@ -185,9 +190,9 @@ def _origin_from_base(base_url: str) -> str:
     return base[: -len("/v1")] if base.endswith("/v1") else base
 
 
-def _probe_lmstudio_metadata(origin: str, timeout: float):
+def _probe_lmstudio_metadata(origin: str, timeout: float, api_key: str | None = None):
     """LM Studio ``GET /api/v0/models``: context window + vision per model, or None."""
-    payload = _request_json(origin + "/api/v0/models", timeout)
+    payload = _request_json(origin + "/api/v0/models", timeout, api_key=api_key)
     if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
         return None
     out = {}
@@ -203,19 +208,19 @@ def _probe_lmstudio_metadata(origin: str, timeout: float):
     return out or None
 
 
-def _probe_ollama_metadata(origin: str, model_ids, timeout: float):
+def _probe_ollama_metadata(origin: str, model_ids, timeout: float, api_key: str | None = None):
     """Ollama ``POST /api/show`` per model: context/reasoning/vision, or None.
 
     Gated on ``GET /api/version`` so other servers are never spammed with one
     POST per model. Capabilities are definitive when present ("thinking",
     "vision"); context comes from the ``<arch>.context_length`` model_info key.
     """
-    version = _request_json(origin + "/api/version", timeout)
+    version = _request_json(origin + "/api/version", timeout, api_key=api_key)
     if not isinstance(version, dict) or "version" not in version:
         return None
     out = {}
     for mid in list(model_ids)[:METADATA_PROBE_MAX_MODELS]:
-        show = _request_json(origin + "/api/show", timeout, payload={"model": mid})
+        show = _request_json(origin + "/api/show", timeout, payload={"model": mid}, api_key=api_key)
         if not isinstance(show, dict):
             continue
         caps = show.get("capabilities")
@@ -234,13 +239,13 @@ def _probe_ollama_metadata(origin: str, model_ids, timeout: float):
     return out or None
 
 
-def _probe_llamacpp_metadata(origin: str, model_ids, timeout: float):
+def _probe_llamacpp_metadata(origin: str, model_ids, timeout: float, api_key: str | None = None):
     """llama.cpp ``GET /props``: slot context (+ vision on newer builds), or None.
 
     One model is loaded per server, so the probed values apply to every listed
     id. Reasoning is not exposed; it stays unknown for the caller to confirm.
     """
-    props = _request_json(origin + "/props", timeout)
+    props = _request_json(origin + "/props", timeout, api_key=api_key)
     if not isinstance(props, dict):
         return None
     settings = props.get("default_generation_settings")
@@ -259,22 +264,25 @@ def _probe_llamacpp_metadata(origin: str, model_ids, timeout: float):
     return {mid: dict(meta) for mid in model_ids}
 
 
-def probe_model_metadata(base_url: str, model_ids, timeout: float = DEFAULT_PROBE_TIMEOUT) -> dict:
+def probe_model_metadata(
+    base_url: str, model_ids, timeout: float = DEFAULT_PROBE_TIMEOUT, api_key: str | None = None
+) -> dict:
     """Best-effort per-model metadata from the server's family-specific endpoint.
 
     Returns ``{model_id: {"context_window": int|None, "reasoning": bool|None,
     "vision": bool|None}}`` — ``None`` marks "unknown", never guessed. Tries LM
     Studio, Ollama, then llama.cpp (disjoint endpoints; first hit wins). An
-    unrecognized server returns ``{}``. Never raises.
+    unrecognized server returns ``{}``. Never raises. ``api_key`` is sent as a
+    Bearer token on every request.
     """
     ids = [m for m in (model_ids or []) if isinstance(m, str) and m.strip()]
     if not ids:
         return {}
     origin = _origin_from_base(base_url)
     for probe in (
-        lambda: _probe_lmstudio_metadata(origin, timeout),
-        lambda: _probe_ollama_metadata(origin, ids, timeout),
-        lambda: _probe_llamacpp_metadata(origin, ids, timeout),
+        lambda: _probe_lmstudio_metadata(origin, timeout, api_key),
+        lambda: _probe_ollama_metadata(origin, ids, timeout, api_key),
+        lambda: _probe_llamacpp_metadata(origin, ids, timeout, api_key),
     ):
         found = probe()
         if found:
@@ -292,9 +300,10 @@ def derive_max_tokens(context_window) -> int:
 def build_local_provider_entry(base_url: str, model_ids, metadata: dict = None) -> dict:
     """Build the ``models.providers.local`` entry for ``openclaw.json``.
 
-    ``apiKey: "no-key"`` is mandatory on every local provider entry: without it
+    An ``apiKey`` is mandatory on every local provider entry: without it
     OpenClaw inherits the cloud auth profile and silently falls back to a cloud
-    model (see deploy/README.md "Local models on the host").
+    model (see deploy/README.md "Local models on the host"). The entry carries
+    ``"no-key"``; :func:`merge_local_provider` installs a configured key.
 
     Every model entry carries ``maxTokens`` (derived via :func:`derive_max_tokens`
     — never OpenClaw's crippling 8192 fallback) and ``input``: probed vision maps
@@ -400,11 +409,30 @@ def summarize_model_entry(model: dict) -> str:
     return ", ".join(parts)
 
 
-def merge_local_provider(config: dict, entry: dict) -> dict:
+def model_ids_or_prior(config: dict, probed) -> list:
+    """The model ids to wire: ``probed`` when the server answered, else the ids
+    already registered under the local provider. A server that is down,
+    refusing the key or busy at boot must not wipe the local models roles use.
+    """
+    if probed is not None:
+        return list(probed)
+    prior = (((config or {}).get("models") or {}).get("providers") or {}).get(LOCAL_PROVIDER_ID)
+    if not isinstance(prior, dict):
+        return []
+    return [
+        m["id"]
+        for m in prior.get("models") or []
+        if isinstance(m, dict) and isinstance(m.get("id"), str)
+    ]
+
+
+def merge_local_provider(config: dict, entry: dict, api_key: str | None = None) -> dict:
     """Return a copy of ``config`` with the local provider entry installed.
 
-    Creates the ``models.providers`` path when absent, forces ``apiKey:
-    "no-key"``, and preserves everything else untouched. The model list mirrors
+    Creates the ``models.providers`` path when absent, sets ``apiKey`` to
+    ``api_key`` (``LOCAL_MODEL_API_KEY``, for a server behind an auth proxy) or
+    ``"no-key"`` (never an ``apiKey`` the entry carries), and preserves everything
+    else untouched. The model list mirrors
     ``entry`` (the live server), but a model whose id already exists in the
     prior ``local`` entry keeps its existing fields — a hand-tuned or
     setup-screen-enriched ``maxTokens``/``reasoning``/``contextWindow`` must
@@ -422,7 +450,7 @@ def merge_local_provider(config: dict, entry: dict) -> dict:
         providers = {}
         models["providers"] = providers
     installed = copy.deepcopy(entry)
-    installed["apiKey"] = "no-key"
+    installed["apiKey"] = (api_key or "").strip() or "no-key"
     prior = providers.get(LOCAL_PROVIDER_ID)
     if isinstance(prior, dict):
         prior_models = {

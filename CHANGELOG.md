@@ -8,6 +8,7 @@ This project follows [Semantic Versioning](https://semver.org/). Format follows 
 
 ### Added
 - **Refresh a local server's models from Settings.** Models you load or remove on your local server after setup reach the pickers from Settings → Model roles, without restarting the container. It won't drop a model an agent is still assigned to.
+- **Local model servers that need a key.** Set `LOCAL_MODEL_API_KEY` for a server behind an auth proxy (a GPU broker, LiteLLM, vLLM `--api-key`); it rides every model call and probe. A server that doesn't answer at boot now keeps its registered models instead of losing them.
 - **[docs/zoom](docs/zoom/README.md) explains Lullabeast level by level**, from the one-line pitch down to the rules each gate enforces, with every claim tied to the code it describes.
 
 ### Changed

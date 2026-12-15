@@ -8316,11 +8316,11 @@ _LOCAL_MODEL_MAX_TOKENS_CEILING = 1_048_576
 _LOCAL_MODEL_CONTEXT_CEILING = 16_777_216
 
 
-def _local_model_details(base_url: str, model_ids) -> dict:
+def _local_model_details(base_url: str, model_ids, api_key: str | None = None) -> dict:
     """{model id: {context_window, reasoning, vision, suggested_max_tokens}} from
     the server's family metadata endpoint (null = unknown); prefills the
     confirm fields so a wired entry is complete, not a bare {id, name}."""
-    metadata = _local_models.probe_model_metadata(base_url, model_ids)
+    metadata = _local_models.probe_model_metadata(base_url, model_ids, api_key=api_key)
     details = {}
     for mid in model_ids:
         md = metadata.get(mid) or {}
@@ -8883,6 +8883,12 @@ def _gateway_switchable_models(oc: dict) -> set:
 _LOCAL_PROVIDER_HINTS = ("local", "llamacpp", "ollama", "vllm", "lmstudio")
 
 
+def _local_api_key(provider) -> str | None:
+    """The key a local provider sends (``LOCAL_MODEL_API_KEY``), else None."""
+    key = provider.get("apiKey") if isinstance(provider, dict) else None
+    return key.strip() if isinstance(key, str) and key.strip() not in ("", "no-key") else None
+
+
 def _local_provider_base_url(oc: dict, provider_name: str) -> Optional[str]:
     """The provider's baseUrl when it looks locally hosted, else None."""
     name = (provider_name or "").lower()
@@ -8906,8 +8912,9 @@ def _probe_model_ref(oc: dict, ref: str) -> dict:
     base = _local_provider_base_url(oc, provider_name)
     if not base or not model_id:
         return {"state": "not_probeable"}
+    provider = ((oc.get("models") or {}).get("providers") or {}).get(provider_name)
     started = time.monotonic()
-    models = _local_models.probe_openai_models(base)
+    models = _local_models.probe_openai_models(base, api_key=_local_api_key(provider))
     if models is None:
         return {"state": "unreachable", "base_url": base}
     return {
@@ -9249,7 +9256,8 @@ def _local_refresh_plan(config: dict) -> dict:
         for m in provider.get("models") or []
         if isinstance(m, dict) and isinstance(m.get("id"), str)
     ]
-    live = _local_models.probe_openai_models(base_url)
+    api_key = _local_api_key(provider)
+    live = _local_models.probe_openai_models(base_url, api_key=api_key)
     plan = {
         "wired": True,
         "url": base_url,
@@ -9265,7 +9273,7 @@ def _local_refresh_plan(config: dict) -> dict:
         return plan
     plan["added"] = [m for m in live if m not in registered]
     plan["removed"] = [m for m in registered if m not in live]
-    plan["details"] = _local_model_details(base_url, plan["added"])
+    plan["details"] = _local_model_details(base_url, plan["added"], api_key)
     gone = {f"{_local_models.LOCAL_PROVIDER_ID}/{m}" for m in plan["removed"]}
     for agent in (oc.get("agents") or {}).get("list") or []:
         role = agent.get("id") if isinstance(agent, dict) else None

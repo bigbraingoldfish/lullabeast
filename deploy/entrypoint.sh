@@ -88,7 +88,7 @@ PROVIDER_KEY_FILE="$DATA/secrets/provider.env"
 # The variables the dashboard may write into provider.env. Parsing is
 # allowlisted to this set: the file is read line by line, never executed.
 PROVIDER_ENV_VARS="ANTHROPIC_API_KEY OPENROUTER_API_KEY LOCAL_MODEL_URL \
-LOCAL_MODEL_MAX_TOKENS LOCAL_MODEL_REASONING LOCAL_MODEL_CONTEXT_WINDOW \
+LOCAL_MODEL_API_KEY LOCAL_MODEL_MAX_TOKENS LOCAL_MODEL_REASONING LOCAL_MODEL_CONTEXT_WINDOW \
 LOCAL_MODEL_VISION LOCAL_MODEL_TUNING_TARGET PLANNER_MODEL EXECUTOR_MODEL \
 REVIEWER_MODEL PRD_MODEL ROADMAP_MODEL ESCALATION_MODEL PROVIDER_SETUP_SKIPPED"
 ENV_PINNED_VARS=""
@@ -400,6 +400,7 @@ from autodev.installer import local_models
 from autodev.pipeline.atomic_io import write_json_atomic
 
 url = (os.environ.get("LOCAL_MODEL_URL") or "").strip()
+api_key = (os.environ.get("LOCAL_MODEL_API_KEY") or "").strip() or None
 target = os.path.join(os.environ["OPENCLAW_ROOT"], "openclaw.json")
 
 
@@ -419,10 +420,14 @@ if url:
     except ValueError as exc:
         print(f"[lullabeast] LOCAL_MODEL_URL is malformed ({exc}); skipping local-model wiring")
     else:
-        models = local_models.probe_openai_models(base)
-        metadata = local_models.probe_model_metadata(base, models or [])
-        entry = local_models.build_local_provider_entry(base, models or [], metadata)
-        merged = local_models.merge_local_provider(_load_config(), entry)
+        current = _load_config()
+        probed = local_models.probe_openai_models(base, api_key=api_key)
+        if probed is None:
+            print(f"[lullabeast] {base} did not answer; keeping the registered local models")
+        models = local_models.model_ids_or_prior(current, probed)
+        metadata = local_models.probe_model_metadata(base, models, api_key=api_key) if probed else {}
+        entry = local_models.build_local_provider_entry(base, models, metadata)
+        merged = local_models.merge_local_provider(current, entry, api_key=api_key)
         # Dashboard-confirmed local model properties (the model-overrides
         # overlay). The main overlay pass runs before this wiring, so on the
         # first boot after setup the local entries do not exist yet when it

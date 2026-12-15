@@ -541,3 +541,65 @@ class TestMerge:
         # Defensive: a malformed config still yields a valid providers path.
         result = local_models.merge_local_provider(None, self._entry())
         assert "local" in result["models"]["providers"]
+
+
+# ── servers that take a key (LOCAL_MODEL_API_KEY) ────────────────────────────
+
+class TestApiKey:
+    """A local server behind an auth proxy (a GPU broker, LiteLLM, vLLM with
+    --api-key) answers 401 without its key: the probes send it, and the
+    provider entry carries it so model calls do too."""
+
+    def _capture(self, monkeypatch, raw=b'{"data": [{"id": "m1"}]}'):
+        seen = []
+
+        def fake_urlopen(req, timeout=None):
+            seen.append(dict(req.header_items()))
+            return _FakeResp(raw)
+
+        monkeypatch.setattr(local_models.urllib.request, "urlopen", fake_urlopen)
+        return seen
+
+    def test_model_list_probe_sends_the_key(self, monkeypatch):
+        seen = self._capture(monkeypatch)
+        assert local_models.probe_openai_models("http://h:8098/v1", api_key="tok") == ["m1"]
+        assert seen[0].get("Authorization") == "Bearer tok"
+
+    def test_no_key_sends_no_auth_header(self, monkeypatch):
+        seen = self._capture(monkeypatch)
+        local_models.probe_openai_models("http://h:8098/v1")
+        assert "Authorization" not in seen[0]
+
+    def test_metadata_probe_sends_the_key(self, monkeypatch):
+        seen = self._capture(monkeypatch, raw=b"{}")
+        local_models.probe_model_metadata("http://h:8098/v1", ["m1"], api_key="tok")
+        assert seen and all(h.get("Authorization") == "Bearer tok" for h in seen)
+
+    def test_merge_installs_the_given_key(self):
+        entry = local_models.build_local_provider_entry("http://h:8098/v1", ["m1"])
+        result = local_models.merge_local_provider({}, entry, api_key="tok")
+        assert result["models"]["providers"]["local"]["apiKey"] == "tok"
+
+    def test_blank_key_falls_back_to_no_key(self):
+        entry = local_models.build_local_provider_entry("http://h:8098/v1", ["m1"])
+        result = local_models.merge_local_provider({}, entry, api_key="  ")
+        assert result["models"]["providers"]["local"]["apiKey"] == "no-key"
+
+
+class TestUnreachableKeepsPriorModels:
+    """A server that doesn't answer at boot (down, refusing the key, busy)
+    must not wipe the registered local models: roles assigned to them would
+    lose their model."""
+
+    def _config(self, ids):
+        return {"models": {"providers": {"local": {"models": [{"id": i} for i in ids]}}}}
+
+    def test_no_answer_keeps_the_prior_list(self):
+        assert local_models.model_ids_or_prior(self._config(["a", "b"]), None) == ["a", "b"]
+
+    def test_an_answer_is_used_as_is(self):
+        assert local_models.model_ids_or_prior(self._config(["a"]), ["b"]) == ["b"]
+        assert local_models.model_ids_or_prior(self._config(["a"]), []) == []
+
+    def test_no_prior_entry(self):
+        assert local_models.model_ids_or_prior({}, None) == []

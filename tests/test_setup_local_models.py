@@ -106,7 +106,7 @@ class TestLocalModelsDiscovery:
         probe.assert_called_once()
         assert probe.call_args.args[0] == "host.docker.internal"
         meta_probe.assert_called_once_with(
-            "http://host.docker.internal:11434/v1", ["llama3:8b", "qwen2.5:14b"]
+            "http://host.docker.internal:11434/v1", ["llama3:8b", "qwen2.5:14b"], api_key=None
         )
 
     def test_supported_no_servers_returns_hint(self, tmp_path):

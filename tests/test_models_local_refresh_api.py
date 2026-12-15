@@ -100,7 +100,7 @@ class TestLocalModelsPreview:
         r, probe = _get(cfg, ["qwen3.5", "llama3-text"])
         body = r.json()
         assert r.status_code == 200
-        probe.assert_called_once_with(BASE)
+        probe.assert_called_once_with(BASE, api_key=None)
         assert body["wired"] is True
         assert body["url"] == BASE
         assert body["reachable"] is True
@@ -220,3 +220,40 @@ class TestLocalModelsRefresh:
             r = _post(cfg, ["qwen3.5", "llama3-text", "qwen4"])
         assert r.status_code == 409
         assert not _marker(cfg).exists()
+
+
+class TestServerKey:
+    """A local server behind an auth proxy: the dashboard's probes send the
+    provider's key (installed from LOCAL_MODEL_API_KEY), and no response
+    carries it back to the browser."""
+
+    def _keyed(self, tmp_path):
+        oc = _openclaw_json()
+        oc["models"]["providers"]["local"]["apiKey"] = "broker-secret"
+        return _cfg(tmp_path, oc)
+
+    def test_refresh_preview_sends_the_key(self, tmp_path):
+        r, probe = _get(self._keyed(tmp_path), ["qwen3.5", "llama3-text"])
+        assert r.status_code == 200
+        probe.assert_called_once_with(BASE, api_key="broker-secret")
+
+    def test_liveness_probe_sends_the_key(self, tmp_path):
+        cfg = self._keyed(tmp_path)
+        with patch("ui.server.load_config", return_value=cfg), patch(
+            "ui.server._local_models.probe_openai_models", return_value=["qwen3.5"]
+        ) as probe:
+            r = client.get("/api/models/probe", params={"model": "local/qwen3.5"})
+        assert r.json()["state"] == "live"
+        probe.assert_called_once_with(BASE, api_key="broker-secret")
+
+    def test_no_response_carries_the_key(self, tmp_path):
+        cfg = self._keyed(tmp_path)
+        with patch("ui.server.load_config", return_value=cfg), patch(
+            "ui.server._local_models.probe_openai_models", return_value=["qwen3.5"]
+        ), patch("ui.server._local_models.probe_model_metadata", return_value={}):
+            bodies = [
+                client.get("/api/models/local").text,
+                client.get("/api/models/roles").text,
+                client.get("/api/models/probe", params={"model": "local/qwen3.5"}).text,
+            ]
+        assert not any("broker-secret" in b for b in bodies)
