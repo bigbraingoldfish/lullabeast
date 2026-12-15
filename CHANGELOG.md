@@ -12,6 +12,7 @@ This project follows [Semantic Versioning](https://semver.org/). Format follows 
 - **[docs/zoom](docs/zoom/README.md) explains Lullabeast level by level**, from the one-line pitch down to the rules each gate enforces, with every claim tied to the code it describes.
 
 ### Changed
+- **The model picker splits OpenRouter from Local and groups cloud models by family.** DeepSeek, MiniMax, GLM, Qwen, Kimi and any others collapse under their own headers, newest version first, with the current pick's family open. Search still spans every model.
 - **The OpenRouter picker keeps each family's latest two versions.** It adds DeepSeek V4.1 Flash 1214, MiniMax M4, GLM 5.4 and Qwen4 35B A3B beside the models it already shipped, each with its OpenRouter price, context window and image support.
 - **The executor, reviewer, prd-creator and escalation agents default to DeepSeek V4.1 Flash 1214**, at the same $0.15/$0.60 per million tokens as 1017, which stays in the picker. Roles you set in `.env` or the dashboard keep their model.
 

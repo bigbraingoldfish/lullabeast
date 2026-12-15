@@ -98,9 +98,6 @@ class TestModelRolesCard:
         seg = _card_segment()
         assert 'testid={`model-role-select-${role}`}' in seg
         assert "Search models" in seg
-        assert "ms-pop__glabel" in seg
-        assert '{ key: "cloud", label: "Cloud" }' in seg
-        assert '{ key: "local", label: "Local" }' in seg
         assert "ms-chip" in seg
         assert "modelEntryChips" in seg
         assert '" ctx"' in _html()
@@ -305,3 +302,36 @@ class TestLocalModelRefresh:
         seg = _card_segment()
         body = seg[seg.index("const applyLocalRefresh"):]
         assert "startRestartPoll()" in body[:1500]
+
+
+class TestPickerSourcesAndFamilies:
+    """The picker splits local from cloud models with a switch, and groups
+    cloud models into collapsible families, newest version first; a search
+    spans every model."""
+
+    def test_source_switch(self):
+        html = _html()
+        assert 'data-testid="model-select-source"' in html
+        assert "modelTier(m) === source" in html
+
+    def test_families_named_from_the_model_id(self):
+        html = _html()
+        for vendor, label in (
+            ("deepseek", "DeepSeek"),
+            ("minimax", "MiniMax"),
+            ('"z-ai"', "GLM"),
+            ("qwen", "Qwen"),
+            ("moonshotai", "Kimi"),
+        ):
+            assert f'{vendor}: "{label}"' in html
+        assert "function modelFamily(entry)" in html
+
+    def test_newest_version_first(self):
+        html = _html()
+        assert "function compareModelsNewestFirst(a, b)" in html
+        assert ".sort(compareModelsNewestFirst)" in html
+
+    def test_families_collapse_and_search_opens_them(self):
+        html = _html()
+        assert 'data-testid="model-select-family"' in html
+        assert "const familyOpen = (key) => Boolean(ql) || openFamilies.has(key);" in html

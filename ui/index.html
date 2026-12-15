@@ -266,6 +266,14 @@
         .ms-pop__search input{width:100%;background:#120f1c;border:1px solid var(--ll-border);border-radius:7px;padding:6px 9px;font-size:12px;color:#d9d5e6;font-family:'Hanken Grotesk',sans-serif;}
         .ms-pop__search input::placeholder{color:#564f74;}
         .ms-pop__list{max-height:318px;overflow-y:auto;padding:6px;}
+        .ms-src{display:flex;gap:4px;padding:6px 8px;border-bottom:1px solid var(--ll-border);}
+        .ms-src__btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:1px solid var(--ll-border);border-radius:7px;padding:5px 8px;font-size:11.5px;font-weight:600;color:#a9a2c0;cursor:pointer;}
+        .ms-src__btn.is-on{background:#241d38;border-color:#4a4270;color:#d9d5e6;}
+        .ms-src__n{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#8079a0;font-weight:500;}
+        .ms-fam{width:100%;display:flex;align-items:center;gap:7px;background:transparent;border:0;border-radius:7px;padding:7px 8px;font-size:12px;font-weight:600;color:#c9c4dc;cursor:pointer;text-align:left;}
+        .ms-fam:hover{background:#211b33;}
+        .ms-fam__caret{width:10px;color:#8079a0;font-size:10px;}
+        .ms-pop__empty{padding:14px 10px;font-size:12px;color:#8079a0;}
         .ms-pop__glabel{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#8079a0;padding:7px 8px 4px;}
         .ms-opt{position:relative;width:100%;display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;background:transparent;border:0;border-radius:8px;padding:8px 30px 8px 9px;cursor:pointer;transition:background .1s;}
         .ms-opt:hover:not(.is-disabled){background:#241d38;}
@@ -14403,6 +14411,32 @@
             return "cloud";
         }
 
+        const MODEL_FAMILY_LABELS = {
+            deepseek: "DeepSeek", minimax: "MiniMax", "z-ai": "GLM", qwen: "Qwen", moonshotai: "Kimi",
+            anthropic: "Claude", openai: "OpenAI", "x-ai": "Grok", google: "Gemini", "meta-llama": "Llama", mistralai: "Mistral",
+        };
+        const MODEL_FAMILY_ORDER = ["deepseek", "minimax", "z-ai", "qwen", "moonshotai"];
+
+        /* The model's vendor family: openrouter/<vendor>/<slug>, else <provider>/<slug>. */
+        function modelFamily(entry) {
+            const parts = String((entry && entry.id) || "").split("/");
+            const key = (parts.length > 2 ? parts[1] : parts[0]).toLowerCase();
+            return { key, label: MODEL_FAMILY_LABELS[key] || key.charAt(0).toUpperCase() + key.slice(1) };
+        }
+
+        /* Newest version first: the first dotted number in the model slug, then the slug. */
+        function compareModelsNewestFirst(a, b) {
+            const slug = (m) => String(m.id || "").split("/").pop();
+            const version = (m) => ((slug(m).match(/\d+(?:\.\d+)*/) || ["0"])[0]).split(".").map(Number);
+            const va = version(a);
+            const vb = version(b);
+            for (let i = 0; i < Math.max(va.length, vb.length); i++) {
+                const d = (vb[i] || 0) - (va[i] || 0);
+                if (d) return d;
+            }
+            return slug(b).localeCompare(slug(a), undefined, { numeric: true });
+        }
+
         function fmtContextWindow(n) {
             const v = Number(n);
             if (!isFinite(v) || v <= 0) return null;
@@ -14500,6 +14534,8 @@
         function ModelSelect({ catalog, catalogById, chipsFor, isTextOnly, value, onChange, visionRequired, placeholder, disabled, readOnly, align, testid }) {
             const [open, setOpen] = React.useState(false);
             const [q, setQ] = React.useState("");
+            const [sourcePick, setSourcePick] = React.useState(null);
+            const [openFamilies, setOpenFamilies] = React.useState(() => new Set());
             const wrapRef = React.useRef(null);
             React.useEffect(() => {
                 if (!open) return;
@@ -14512,7 +14548,23 @@
             const cur = value ? catalogById[value] : null;
             const ql = q.trim().toLowerCase();
             const pick = (id) => { onChange(id); setOpen(false); setQ(""); };
-            const tiers = [{ key: "cloud", label: "Cloud" }, { key: "local", label: "Local" }];
+            const counts = { cloud: 0, local: 0 };
+            catalog.forEach((m) => { counts[modelTier(m)] += 1; });
+            const source = sourcePick || (cur ? modelTier(cur) : counts.cloud ? "cloud" : "local");
+            const cloudLabel = catalog.every((m) => modelTier(m) === "local" || m.provider === "openrouter") ? "OpenRouter" : "Cloud";
+            const familyOpen = (key) => Boolean(ql) || openFamilies.has(key);
+            const toggleFamily = (key) => setOpenFamilies((prev) => {
+                const next = new Set(prev);
+                if (next.has(key)) next.delete(key); else next.add(key);
+                return next;
+            });
+            const toggleOpen = () => {
+                if (!open) {
+                    setSourcePick(null);
+                    setOpenFamilies(new Set(cur && modelTier(cur) === "cloud" ? [modelFamily(cur).key] : []));
+                }
+                setOpen((o) => !o);
+            };
             const renderCell = (entry) => (
                 <span className="ms-cell">
                     <span className="ms-cell__name">
@@ -14552,7 +14604,7 @@
                         disabled={disabled}
                         aria-haspopup="listbox"
                         aria-expanded={open}
-                        onClick={() => setOpen((o) => !o)}
+                        onClick={toggleOpen}
                     >
                         {cur ? renderCell(cur) : (
                             <span className={value ? "ms-cell ms-cell--none" : "ms-select__ph"}>
@@ -14566,48 +14618,93 @@
                             <div className="ms-pop__search">
                                 <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search models…" />
                             </div>
+                            {!ql && counts.cloud > 0 && counts.local > 0 && (
+                                <div className="ms-src" role="tablist" data-testid="model-select-source">
+                                    {[["cloud", cloudLabel], ["local", "Local"]].map(([key, label]) => (
+                                        <button
+                                            key={key}
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={source === key}
+                                            className={"ms-src__btn" + (source === key ? " is-on" : "")}
+                                            onClick={() => setSourcePick(key)}
+                                        >
+                                            <span className={"ms-dot ms-dot--" + key}></span>{label} <span className="ms-src__n">{counts[key]}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                             <div className="ms-pop__list" role="listbox">
-                                {tiers.map((t) => {
-                                    const items = catalog.filter((m) =>
-                                        modelTier(m) === t.key &&
-                                        (!ql || (m.name + " " + m.provider + " " + m.id).toLowerCase().indexOf(ql) !== -1)
-                                    );
-                                    if (items.length === 0) return null;
+                                {(() => {
+                                    const visible = catalog.filter((m) => ql
+                                        ? (m.name + " " + m.provider + " " + m.id).toLowerCase().indexOf(ql) !== -1
+                                        : modelTier(m) === source);
+                                    const families = {};
+                                    visible.filter((m) => modelTier(m) === "cloud").forEach((m) => {
+                                        const fam = modelFamily(m);
+                                        (families[fam.key] = families[fam.key] || { ...fam, items: [] }).items.push(m);
+                                    });
+                                    const rank = (key) => {
+                                        const i = MODEL_FAMILY_ORDER.indexOf(key);
+                                        return i === -1 ? MODEL_FAMILY_ORDER.length : i;
+                                    };
+                                    const familyList = Object.values(families).sort((a, b) => rank(a.key) - rank(b.key) || a.label.localeCompare(b.label));
+                                    const local = visible.filter((m) => modelTier(m) === "local");
+                                    const renderOption = (m) => {
+                                        const blocked = visionRequired && isTextOnly(m.id);
+                                        return (
+                                            <button
+                                                key={m.id}
+                                                type="button"
+                                                role="option"
+                                                aria-selected={m.id === value}
+                                                disabled={blocked}
+                                                className={"ms-opt" + (m.id === value ? " is-active" : "") + (blocked ? " is-disabled" : "")}
+                                                onClick={() => { if (!blocked) pick(m.id); }}
+                                            >
+                                                <span className="ms-opt__head">
+                                                    <span className="ms-opt__name">
+                                                        <span className={"ms-dot ms-dot--" + modelTier(m)}></span>
+                                                        {m.name}
+                                                    </span>
+                                                    <span className="ms-opt__prov">{m.provider}</span>
+                                                </span>
+                                                <span className="ms-opt__chips">
+                                                    {chipsFor(m.id, true).map((c) => (
+                                                        <span key={c.key} className={"ms-chip" + (c.tone ? " ms-chip--" + c.tone : "")} title={c.title}>{c.label}</span>
+                                                    ))}
+                                                </span>
+                                                {blocked && <span className="ms-opt__blocked">needs image input</span>}
+                                                {m.id === value && <span className="ms-opt__tick" aria-hidden="true">✓</span>}
+                                            </button>
+                                        );
+                                    };
+                                    if (visible.length === 0) {
+                                        return <div className="ms-pop__empty">No models match.</div>;
+                                    }
                                     return (
-                                        <div key={t.key}>
-                                            <div className="ms-pop__glabel">{t.label}</div>
-                                            {items.map((m) => {
-                                                const blocked = visionRequired && isTextOnly(m.id);
-                                                return (
+                                        <React.Fragment>
+                                            {familyList.map((fam) => (
+                                                <div key={fam.key}>
                                                     <button
-                                                        key={m.id}
                                                         type="button"
-                                                        role="option"
-                                                        aria-selected={m.id === value}
-                                                        disabled={blocked}
-                                                        className={"ms-opt" + (m.id === value ? " is-active" : "") + (blocked ? " is-disabled" : "")}
-                                                        onClick={() => { if (!blocked) pick(m.id); }}
+                                                        className="ms-fam"
+                                                        data-testid="model-select-family"
+                                                        aria-expanded={familyOpen(fam.key)}
+                                                        onClick={() => toggleFamily(fam.key)}
                                                     >
-                                                        <span className="ms-opt__head">
-                                                            <span className="ms-opt__name">
-                                                                <span className={"ms-dot ms-dot--" + t.key}></span>
-                                                                {m.name}
-                                                            </span>
-                                                            <span className="ms-opt__prov">{m.provider}</span>
-                                                        </span>
-                                                        <span className="ms-opt__chips">
-                                                            {chipsFor(m.id, true).map((c) => (
-                                                                <span key={c.key} className={"ms-chip" + (c.tone ? " ms-chip--" + c.tone : "")} title={c.title}>{c.label}</span>
-                                                            ))}
-                                                        </span>
-                                                        {blocked && <span className="ms-opt__blocked">needs image input</span>}
-                                                        {m.id === value && <span className="ms-opt__tick" aria-hidden="true">✓</span>}
+                                                        <span className="ms-fam__caret" aria-hidden="true">{familyOpen(fam.key) ? "▾" : "▸"}</span>
+                                                        {fam.label}
+                                                        <span className="ms-src__n">{fam.items.length}</span>
                                                     </button>
-                                                );
-                                            })}
-                                        </div>
+                                                    {familyOpen(fam.key) && fam.items.slice().sort(compareModelsNewestFirst).map(renderOption)}
+                                                </div>
+                                            ))}
+                                            {local.length > 0 && ql && familyList.length > 0 && <div className="ms-pop__glabel">Local</div>}
+                                            {local.map(renderOption)}
+                                        </React.Fragment>
                                     );
-                                })}
+                                })()}
                             </div>
                         </div>
                     )}
