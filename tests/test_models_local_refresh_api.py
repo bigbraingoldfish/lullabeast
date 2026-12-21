@@ -257,3 +257,69 @@ class TestServerKey:
                 client.get("/api/models/probe", params={"model": "local/qwen3.5"}).text,
             ]
         assert not any("broker-secret" in b for b in bodies)
+
+
+class TestHandAddedServer:
+    """A local server added to openclaw.json by hand, not named by
+    LOCAL_MODEL_URL. The apply rebuilds only a server LOCAL_MODEL_URL names,
+    so applying a refresh records it (and its key) in the provider file."""
+
+    def _env(self, cfg) -> Path:
+        path = Path(cfg["provider_key_path"])
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("OPENROUTER_API_KEY=sk-or-test\n")
+        return path
+
+    def _keyed(self, tmp_path, key="broker-secret"):
+        oc = _openclaw_json()
+        oc["models"]["providers"]["local"]["apiKey"] = key
+        return _cfg(tmp_path, oc)
+
+    @pytest.fixture(autouse=True)
+    def _no_env_url(self, monkeypatch):
+        monkeypatch.delenv("LOCAL_MODEL_URL", raising=False)
+
+    def test_apply_records_the_server(self, cfg):
+        env = self._env(cfg)
+        r = _post(cfg, ["qwen3.5", "llama3-text", "qwen4"])
+        assert r.status_code == 200
+        assert env.read_text().splitlines() == [
+            "OPENROUTER_API_KEY=sk-or-test",
+            f"LOCAL_MODEL_URL={BASE}",
+        ]
+        assert _marker(cfg).exists()
+
+    def test_apply_records_the_key(self, tmp_path):
+        cfg = self._keyed(tmp_path)
+        env = self._env(cfg)
+        r = _post(cfg, ["qwen3.5", "llama3-text", "qwen4"])
+        assert r.status_code == 200
+        assert "LOCAL_MODEL_API_KEY=broker-secret" in env.read_text().splitlines()
+        assert "broker-secret" not in r.text
+
+    def test_recorded_server_is_left_alone(self, cfg):
+        env = self._env(cfg)
+        env.write_text("LOCAL_MODEL_URL=http://elsewhere:8080\n")
+        assert _post(cfg, ["qwen3.5", "llama3-text", "qwen4"]).status_code == 200
+        assert env.read_text() == "LOCAL_MODEL_URL=http://elsewhere:8080\n"
+
+    def test_server_named_in_the_environment_is_left_alone(self, cfg, monkeypatch):
+        monkeypatch.setenv("LOCAL_MODEL_URL", "http://host.docker.internal:11434")
+        env = self._env(cfg)
+        assert _post(cfg, ["qwen3.5", "llama3-text", "qwen4"]).status_code == 200
+        assert env.read_text() == "OPENROUTER_API_KEY=sk-or-test\n"
+
+    def test_no_change_records_nothing(self, cfg):
+        env = self._env(cfg)
+        assert _post(cfg, ["qwen3.5", "llama3-text"]).status_code == 200
+        assert env.read_text() == "OPENROUTER_API_KEY=sk-or-test\n"
+
+    @pytest.mark.parametrize("key", ["two words", "dollar$sign"])
+    def test_409_for_a_key_the_provider_file_cannot_hold(self, tmp_path, key):
+        cfg = self._keyed(tmp_path, key)
+        env = self._env(cfg)
+        r = _post(cfg, ["qwen3.5", "llama3-text", "qwen4"])
+        assert r.status_code == 409
+        assert key not in r.text
+        assert env.read_text() == "OPENROUTER_API_KEY=sk-or-test\n"
+        assert not _marker(cfg).exists()

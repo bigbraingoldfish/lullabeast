@@ -9223,7 +9223,7 @@ async def put_models_properties(request: Request):
 
 
 # ── local model refresh (Settings "Model roles" card) ─────────────────────────
-# Every config apply re-probes the wired local server and rebuilds
+# Every config apply re-probes the server LOCAL_MODEL_URL names and rebuilds
 # models.providers.local from what it serves (entrypoint
 # wire_or_probe_local_models). These endpoints preview that rebuild and request
 # it, refusing an apply that would strand a role or empty the list.
@@ -9283,6 +9283,41 @@ def _local_refresh_plan(config: dict) -> dict:
     return plan
 
 
+def _record_local_server(config: dict, url: str) -> None:
+    """Name a hand-added local server in the provider file, with its key.
+
+    The apply rebuilds the local model list only for the server LOCAL_MODEL_URL
+    names, so a server added to openclaw.json by hand is recorded first. One
+    already named in the environment or the provider file is left as it is.
+    """
+    dest = os.path.expanduser(config["provider_key_path"].strip())
+    if (os.environ.get("LOCAL_MODEL_URL") or "").strip() or _local_model_url_line_present(dest):
+        return
+    oc = _load_openclaw_with_overrides(config) or {}
+    key = _local_api_key(_local_provider(oc))
+    values = [url, key] if key else [url]
+    if any(
+        any(ch.isspace() or ch in _SHELL_EVAL_CHARS for ch in v) or not v.isprintable()
+        for v in values
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "The local server's address or key in openclaw.json has spaces or '$' "
+                "or backtick characters, so it can't be saved for the refresh. Set "
+                "LOCAL_MODEL_URL and LOCAL_MODEL_API_KEY in deploy/.env instead."
+            ),
+        )
+    lines = [f"LOCAL_MODEL_URL={url}"] + ([f"LOCAL_MODEL_API_KEY={key}"] if key else [])
+    try:
+        _merge_provider_env_lines(dest, {"LOCAL_MODEL_URL", "LOCAL_MODEL_API_KEY"}, lines)
+    except OSError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Could not write the provider key file at {dest} ({exc.strerror or exc})",
+        ) from None
+
+
 @app.get("/api/models/local")
 def get_models_local():
     """Preview a local model refresh: what the wired server serves now against
@@ -9340,6 +9375,7 @@ def post_models_local_refresh():
     result = {"ok": True, "restarting": False, "added": plan["added"], "removed": plan["removed"]}
     if not (plan["added"] or plan["removed"]):
         return result
+    _record_local_server(config, url)
     try:
         _touch_apply_marker(config)
     except OSError as exc:

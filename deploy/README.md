@@ -233,7 +233,9 @@ key. To wire it up:
    loading or removing a model on the server, **Refresh local models** under
    Settings → Model roles re-reads it and applies the new list (a container
    restart does the same). It refuses while an agent is assigned a model the
-   server no longer serves. Every
+   server no longer serves. A server added to OpenClaw by hand works too:
+   applying a refresh saves its address and key as `LOCAL_MODEL_URL` and
+   `LOCAL_MODEL_API_KEY`, so later restarts keep its list current. Every
    registered model is also enabled for agent sessions
    (`agents.defaults.models` is synced to the provider registry on each
    boot), so anything the dashboard pickers offer, including per-phase
