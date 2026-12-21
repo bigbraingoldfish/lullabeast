@@ -224,9 +224,10 @@ key. To wire it up:
    every probe. Each model entry is written complete, not bare: the
    probed context window, reasoning, and vision support where the server
    reports them, and always a working `maxTokens` (half the context window,
-   capped at 16384; never OpenClaw's 8192 fallback, which truncates real
-   pipeline turns). The boot log prints each model in the `local/<model-id>`
-   form with the values it was wired with. Same-id fields already in the
+   capped at 32768, or 16384 when the window is unknown; never OpenClaw's
+   8192 fallback, which truncates real pipeline turns). The boot log prints
+   each model in the `local/<model-id>` form with the values it was wired
+   with. Same-id fields already in the
    entry survive restarts, so a hand-tuned model is never regressed by a
    reboot. Detection requires the server to answer `/v1/models`; a server
    that doesn't answer at boot keeps the models already registered. After
