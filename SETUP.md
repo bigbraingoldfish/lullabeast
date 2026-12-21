@@ -44,6 +44,16 @@ docker compose exec lullabeast python -m autodev.installer.doctor
 
 One check is mode-gated: `template_conformance` diffs the live `openclaw.json` against the golden template at `deploy/openclaw.template.json` and runs only in owned-OpenClaw installs (the container). The decision record behind that template is `deploy/CONFIG-AUDIT.md`.
 
+### Common symptoms
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| UI says `RUNNING` but no agents ever fire | OpenClaw gateway is down | `docker compose exec lullabeast curl -s http://localhost:18789/v1/models`; connection refused means the gateway is not up |
+| Webhook returns **401** | `hooks.token` ≠ `AUTODEV_HOOKS_TOKEN` | Every boot reconciles this automatically; restart the container and check `docker compose logs` for the sync |
+| Dashboard or `/api/*` returns **401** | browser not authorized / wrong `AUTODEV_UI_TOKEN` | Open the tokenized URL printed at server startup |
+| Header shows **Queue stalled** | all queued projects blocked / in dependency hold | Clear a parent or resume a banked escalation answer |
+| `docker compose up` fails with `Bind for 0.0.0.0:18790 failed` / ports are not available | another process, or a Windows reserved port range, holds the dashboard port | Set `UI_PORT` to a free port in `deploy/.env` and re-run (details in [deploy troubleshooting](deploy/README.md#troubleshooting-first-boot)) |
+
 ---
 
 ## Silent failure modes (four cases)

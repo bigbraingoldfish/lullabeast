@@ -17,11 +17,13 @@
 
 Lullabeast is an open-source, autonomous development pipeline built to get real, tested apps from local and cheap open-weight models such as Qwen, DeepSeek, Kimi, MiniMax, and GLM. Describe what you want to build in plain English, and your team of agents (planner, executor, reviewer) implements it phase by phase against a real git repository, with deterministic gate scripts checking every step, cost and token tracking per phase and per agent as it runs (when your models report usage), and an escalation path back to you when the agents get stuck.
 
+**See what it builds:** [Simple PII](https://github.com/bigbraingoldfish/simple-pii), a privacy tool you can [try in your browser](https://bigbraingoldfish.github.io/simple-pii/). Lullabeast wrote all of its code and tests, running DeepSeek V4.1 Flash: 83 phases, 432 tests and $12.98 in model costs, with [every round documented](https://github.com/bigbraingoldfish/simple-pii/blob/main/docs/BUILD-HISTORY.md).
+
 Lullabeast runs on [OpenClaw](https://docs.openclaw.ai/) and requires it: Lullabeast is the pipeline and dashboard, while the agents themselves run inside OpenClaw's runtime environment. The Docker image bundles a pinned, pre-configured OpenClaw, so the install path below needs nothing but Docker and an API key.
 
 https://github.com/user-attachments/assets/084f1abd-6b5d-408e-b0b8-05046f2ac6c6
 
-> **Early release, and honest about it.** Lullabeast reliably builds small, single-purpose webapps end to end, and hard phases escalate to you by design, but larger or more complex projects tend to surface more issues and need more polish before they're done. This beta release is a single-user tool meant to run on a trusted machine, protected by a locally generated access token. Frontier one-shot models (the latest GPT, Gemini, and Claude) cost more and are capable enough to suit a different architecture, so this one isn't built for them. (I personally run the pipeline and OpenClaw in a VM for transparency.) I'm shipping now to get it in front of other builders and find out where it breaks so I can strengthen it. Bug reports and suggestions are welcome.
+> **Beta, and honest about it.** Lullabeast builds working tools end to end, hard phases escalate to you by design, and bigger projects take more rounds. Most of what still goes wrong traces back to the spec, not the code: Simple PII worked as intended for $2.73, and the other 79% of its cost went into audit-driven rounds that made it release-ready. So your review of the PRD and roadmap counts most, and a spec review before the build is the next improvement to make. It's a single-user tool for a trusted machine, protected by a locally generated access token. Frontier one-shot models (the latest GPT, Gemini, and Claude) cost more and suit a different architecture, so it isn't built for them. Bug reports and suggestions are welcome.
 
 ---
 
@@ -50,47 +52,41 @@ One orchestrator runs this loop and owns git: it commits and merges each phase t
 
 ## Examples
 
-Lullabeast works best for small, focused webapps. Each one below was built end to end by the pipeline.
-
-### Flagship: SVG Pictionary
+### Flagship: Simple PII
 
 <p align="center">
-  <img src="docs/assets/demos/pictionary.webp" alt="SVG Pictionary, a multi-screen AI drawing-and-guessing game with multiple AI players and a human, round-based" width="720">
+  <a href="https://bigbraingoldfish.github.io/simple-pii/"><img src="docs/assets/demos/simple-pii.png" alt="Simple PII cleaning a support-ticket file: names, emails and phone numbers swapped for placeholders like [NAME_1], and a possible card number waiting for the user to decide" width="720"></a>
 </p>
 
-Multiple AI players and a human in a round-based draw-and-guess game over real SVG: multi-screen routing, persistent per-round state, and live, simultaneous LLM API calls that render elements both the models and the player act on. The hardest target on this list, an application rather than a widget.
+One offline web page that finds personal details in a file, swaps them for placeholders before the file goes to an AI, and puts the real values back in the AI's answer. It's the first project Lullabeast took from idea to open-source release: one build, then eight rounds, each scoped from an audit or review of the round before. Of its 83 phases, 69% passed on the first try and one escalated, in 37 hours of active build time.
 
-| GridBeast | 2048 | Regex Tester |
+[Try it](https://bigbraingoldfish.github.io/simple-pii/) · [Repository](https://github.com/bigbraingoldfish/simple-pii) · [How it was built](https://github.com/bigbraingoldfish/simple-pii/blob/main/docs/BUILD-HISTORY.md): what started each round, what it built, and what it cost.
+
+**Measured as it improves.** Across nearly 800 logged phases from May to December 2026, escalations fell from 61 per 100 phases to about 4, and billed model cost per phase from $1.50 to about 15 cents, as the gates hardened and open-weight models got cheaper (from the pipeline's own metrics and OpenRouter's bills).
+
+### Earlier demos
+
+Built end to end on local Qwen, or on GLM and Kimi through OpenRouter, with no closed frontier model anywhere in the loop. Each links the exact PRD and phased roadmap that drove its build.
+
+| SVG Pictionary | GridBeast | 2048 |
 | :---: | :---: | :---: |
-| ![GridBeast](docs/assets/demos/gridbeast.png) | ![2048](docs/assets/demos/2048.gif) | ![Regex Tester](docs/assets/demos/regex.png) |
+| <img src="docs/assets/demos/pictionary.webp" alt="SVG Pictionary, a round-based draw-and-guess game with AI players and a human" width="280"> | <img src="docs/assets/demos/gridbeast.png" alt="GridBeast, a mini spreadsheet" width="280"> | <img src="docs/assets/demos/2048.gif" alt="2048" width="280"> |
 
-| Conway (classic) | Conway (conquest) |
-| :---: | :---: |
-| <img src="docs/assets/demos/conway-classic.webp" alt="Conway classic mode" width="400"> | <img src="docs/assets/demos/conway-conquest.webp" alt="Conway conquest mode" width="400"> |
-
-Every example links the exact PRD and phased roadmap that drove its build:
+| Regex Tester | Conway (classic) | Conway (conquest) |
+| :---: | :---: | :---: |
+| <img src="docs/assets/demos/regex.png" alt="Regex Tester" width="280"> | <img src="docs/assets/demos/conway-classic.webp" alt="Conway classic mode" width="280"> | <img src="docs/assets/demos/conway-conquest.webp" alt="Conway conquest mode" width="280"> |
 
 | Project | PRD | Roadmap | What it is |
 |---|---|---|---|
-| SVG Pictionary | [PRD](examples/svgbeast/PRD.md) | [Roadmap](examples/svgbeast/roadmap.md) | Flagship: multi-screen, persistent state, live simultaneous LLM API calls |
+| SVG Pictionary | [PRD](examples/svgbeast/PRD.md) | [Roadmap](examples/svgbeast/roadmap.md) | Draw-and-guess against several AI players: multi-screen, persistent state, live simultaneous LLM API calls |
 | GridBeast | [PRD](examples/gridbeast/PRD.md) | [Roadmap](examples/gridbeast/roadmap.md) | Mini spreadsheet; formula engine with precedence, ranges, cycle detection |
 | Regex Tester | [PRD](examples/regex/PRD.md) | [Roadmap](examples/regex/roadmap.md) | Live matcher; inline flags, in-place highlighting, light/dark |
 | 2048 | [PRD](examples/2048-api/PRD.md) | [Roadmap](examples/2048-api/roadmap.md) | Tile-merge game; correct merge semantics, score/best, spawn-on-move |
 | MultiLife (Conway) | [PRD](examples/game-of-life/PRD.md) | [Roadmap](examples/game-of-life/roadmap.md) | Two rule systems (classic + conquest) over one grid engine |
 
-*GridBeast's functionality was manually verified, before I generated the self-test panel using the same foumulas in a follow-up pass to surface correctness at a glance.*
+*I added GridBeast's self-test panel in a follow-up pass, after checking its formulas by hand.*
 
-**Built with.** No closed frontier models anywhere in the loop, just local and open-weight cloud:
-
-| Project | Planner | Executor | Reviewer |
-|---|---|---|---|
-| MultiLife (Conway) | `llamacpp/Qwen3.6-27B-MTP` | `llamacpp/Qwen3.6-27B-MTP` | `llamacpp/Qwen3.6-27B` |
-| Regex Tester | `llamacpp/Qwen3.6-27B-MTP` | `llamacpp/Qwen3.6-27B-MTP` | `llamacpp/Qwen3.6-27B` |
-| GridBeast | `llamacpp/Qwen3.6-27B` | `llamacpp/Qwen3.6-27B` | `llamacpp/Qwen3.6-27B` |
-| 2048 | `openrouter/z-ai/glm-5.2` | `openrouter/moonshotai/kimi-k2.7-code` | `openrouter/moonshotai/kimi-k2.7-code` |
-| SVG Pictionary | `openrouter/z-ai/glm-5.2` | `openrouter/moonshotai/kimi-k2.7-code` | `openrouter/moonshotai/kimi-k2.7-code` |
-
-**Play it live.** *MultiLife (Conway)* was built twice: once locally with Qwen & again on cloud open-weight models. Both finished builds are **[embedded and playable side by side](https://lullabeast.ai/living-proof)** in your browser.
+**Play it live.** *MultiLife (Conway)* was built twice: once locally with Qwen and again on cloud open-weight models. Both finished builds are **[embedded and playable side by side](https://lullabeast.ai/living-proof)**, with [their runtime, tokens, and cost](https://lullabeast.ai/#a-build).
 
 ---
 
@@ -100,13 +96,11 @@ Lullabeast is model-agnostic. OpenClaw owns all model configuration, so you choo
 
 | Mode | What runs the agents | Trade-off |
 |---|---|---|
-| **Budget cloud** (best results so far) | Open-weight multi-modal models via your OpenRouter key (e.g. MiniMax, GLM, Kimi, Qwen, DeepSeek) | Cheap per token; your key, your provider |
+| **Budget cloud** (best results so far) | Open-weight multi-modal models via your OpenRouter key (e.g. DeepSeek, MiniMax, GLM, Kimi, Qwen) | Cheap per token; your key, your provider |
 | **Fully local** | Validated on a single RTX 4090 (48GB, modded) with `unsloth/Qwen3.6-27B-MTP-GGUF` & `llamacpp/Qwen3.6-27B` (both q8_0); [wiring guide](deploy/README.md#local-models-on-the-host) | No cloud in the loop; front-end (UI) phases are the weak spot, with the most failures and retries |
 | **Hybrid** | Local for **escalation + executor** (where most of the work, and the cost savings, happen), cloud for **planner and/or reviewer** (cheap to build a strong foundation and review thoroughly) | Often the best cost/quality balance; still being tuned |
 
-**Model notes.** A **multi-modal** model is **required** for the **executor** and **reviewer** (the reviewer does screenshot-based visual review for UI phases) and **recommended** for the **planner**. Use the strongest model you're comfortable running for the **roadmap-converter**: it's isolated by design, so your most expensive model is spent only on conversion. I also suggest keeping the **idea-to-PRD chat (`prd-creator`) on a cloud model**, where it produces noticeably better drafts.
-
-**Want the real numbers?** See the **[side-by-side runtime, tokens, and cost](https://lullabeast.ai/#a-build)** for the MultiLife builds.
+**Model notes.** The **executor** and **reviewer** require a **multi-modal** model (the reviewer checks UI phases from screenshots), and the **planner** benefits from one. Give the **roadmap-converter** your strongest model: it runs only for conversion, so that's where an expensive model pays off. Keep the idea-to-PRD chat (`prd-creator`) on a cloud model, where its drafts are noticeably better.
 
 ---
 
@@ -130,7 +124,7 @@ mkdir -p projects && docker compose up -d && docker compose logs -f
 
 On Windows, run these lines in Git Bash with Docker Desktop running ([Windows notes](deploy/README.md#windows-notes)).
 
-The container runs detached, so it survives closing the terminal; the `logs -f` view is just a window into it, and Ctrl+C there detaches without stopping anything. Wait for the boot log to end with the doctor verdict (the built-in health check) and a banner containing your dashboard URL, then open that URL on the machine running Docker. It includes your access token and authorizes your browser via a cookie (30 days); scripts can send the same token as a `Bearer` header instead. First boot is slower: it provisions state and sends a one-time live webhook ping, one tiny agent run on your API key. The doctor checks that the webhook accepted it, not the model's reply, so a key your provider rejects still boots green; that run's error shows in the log.
+The container runs detached, so Ctrl+C in the log view stops the view, not the container. When the log ends with the doctor's verdict (the built-in health check) and a banner holding your dashboard URL, open that URL on the machine running Docker; it carries your access token and keeps your browser signed in for 30 days. First boot is slower and sends one tiny agent run on your key. The doctor only checks that the gateway accepted it, so a key your provider rejects still boots green, with the error in the log.
 
 The full container contract (environment variables, volumes, upgrades, customization, hardening) is in **[deploy/README.md](deploy/README.md)**.
 
@@ -141,14 +135,14 @@ The full container contract (environment variables, volumes, upgrades, customiza
 The repo bundles a known-good sample project, a deliberately tiny single-file Snake game ([examples/first-run-snake](examples/first-run-snake)), and the dashboard loads it for you with one click. No terminal, no file authoring:
 
 1. **Open the dashboard** at the tokenized URL from the boot log.
-2. **Enter your key if asked.** If you did not put a provider key in `deploy/.env`, the dashboard opens straight into a short setup wizard. Paste an OpenRouter key (there is a direct link to create one; your account needs a small credit balance) or pick a detected local model server, review the agent assignments and model settings the wizard prefills, and finish; the model gateway restarts and unlocks the pipeline on its own.
-3. **Take the welcome tour.** On your first visit a welcome panel explains the demo and shows the Snake project's three documents: the PRD (what to build), the roadmap (the phased plan), and the verification contract (how success is checked). Click **Load the demo project**: the documents are staged like any project idea and you land on Setup & Preflight with the path drafted. Confirm the repository, run preflight, and add it to the queue; the default automatic queue mode starts the build. The tour stops appearing after your first run (replay it from **Settings**).
-4. **Watch it build.** The pipeline plans, builds, and reviews the game phase by phase; follow the live loop in the **Pipeline Monitor**.
-5. When the run completes, the finished game lands on your host at `projects/first-run-snake/index.html` (the `./projects` folder next to `docker-compose.yml` is bind-mounted into the container); open it in a browser and play.
+2. **Enter your key if asked.** Without a key in `deploy/.env`, the dashboard opens a short setup wizard: paste an OpenRouter key (there's a link to create one; it needs a small credit balance) or pick a detected local model server, check the prefilled agent assignments, and finish. The model gateway restarts and unlocks the pipeline on its own.
+3. **Take the welcome tour.** It shows the Snake project's three documents: the PRD (what to build), the roadmap (the phased plan), and the verification contract (how success is checked). Click **Load the demo project**, confirm the repository on Setup & Preflight, run preflight, and add it to the queue; the automatic queue starts the build. Replay the tour any time from **Settings**.
+4. **Watch it build** in the **Pipeline Monitor** as it plans, builds, and reviews each phase.
+5. **Play it.** The finished game lands at `projects/first-run-snake/index.html` on your computer (the `./projects` folder next to `docker-compose.yml` is mounted into the container).
 
 ### Developing Lullabeast
 
-Contributors develop in the **[development container](deploy/README.md#development-container)**: the same sandboxed environment users run, with the working tree bind-mounted live, on separate ports and state so it coexists with a user-parity deploy. Reference material that applies to any running instance (the project contract, failure playbooks, OpenClaw configuration, cost metrics) lives in **[SETUP.md](SETUP.md)**.
+Contributors develop in the **[development container](deploy/README.md#development-container)**: the same sandboxed environment users run, with the working tree mounted live and its own ports and state, so it runs beside a normal install. **[SETUP.md](SETUP.md)** is the reference for any running instance: the project contract, failure playbooks, OpenClaw configuration, and cost metrics.
 
 ---
 
@@ -163,7 +157,7 @@ Contributors develop in the **[development container](deploy/README.md#developme
 
 - **Project Ideas:** chat an idea into a PRD, then generate the roadmap + verification contract.
 - **Setup & Preflight:** point at a project repo, run preflight checks, launch the pipeline.
-- **Settings:** a **Health** card runs the doctor's full checklist against your install with a fix hint for anything red, and the welcome tour can be replayed from here.
+- **Settings:** pick each agent's model, refresh a local server's models, and check your install on the **Health** card, with a fix hint for anything red.
 - **Pipeline Monitor:** watch the live planner, executor, reviewer loop, per-phase metrics, and a real-time activity feed; recover from git errors or answer escalations.
 - **Queue:** line up multiple projects with dependency ordering; Lullabeast runs them sequentially.
 - **Cost & token visibility:** per-phase and per-agent cost/token breakdowns, live during a run and recallable after, in both the Monitor and the Queue (shown when your models report usage).
@@ -187,36 +181,13 @@ Start with the doctor: it checks every known silent-failure mode in one pass and
 docker compose exec lullabeast python -m autodev.installer.doctor
 ```
 
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| UI says `RUNNING` but no agents ever fire | OpenClaw gateway is down | `docker compose exec lullabeast curl -s http://localhost:18789/v1/models`; connection refused means the gateway is not up |
-| Webhook returns **401** | `hooks.token` ≠ `AUTODEV_HOOKS_TOKEN` | Every boot reconciles this automatically; restart the container and check `docker compose logs` for the sync |
-| Dashboard or `/api/*` returns **401** | browser not authorized / wrong `AUTODEV_UI_TOKEN` | Open the tokenized URL printed at server startup |
-| Header shows **Queue stalled** | all queued projects blocked / in dependency hold | Clear a parent or resume a banked escalation answer |
-| `docker compose up` fails with `Bind for 0.0.0.0:18790 failed` / ports are not available | another process, or a Windows reserved port range, holds the dashboard port | Set `UI_PORT` to a free port in `deploy/.env` and re-run (details in [deploy troubleshooting](deploy/README.md#troubleshooting-first-boot)) |
-
-A deeper **"Silent failure modes"** walkthrough lives in [SETUP.md](SETUP.md#silent-failure-modes-four-cases).
+Common symptoms and their fixes are in [SETUP.md](SETUP.md#common-symptoms), with the deeper [silent failure modes](SETUP.md#silent-failure-modes-four-cases) after them.
 
 ---
 
 ## Project layout
 
-```
-autodev/
-  pipeline/         # orchestrator, sentinel poller, gate scripts, skill manager
-  skill-library/    # per-discipline, per-role SKILL.md injected per phase
-  agents/           # agent identity docs deployed into OpenClaw workspaces
-  plugin/           # autodev-pipeline-signals OpenClaw plugin (TS to esbuild bundle)
-  config/           # skill mapping, MCP + session setup
-  docs/             # PIPELINE-SPEC, PIPELINE-CONSTRAINTS, assumptions
-ui/                 # FastAPI server + single-file React dashboard (no build step)
-tests/              # UI server tests
-deploy/             # Docker image, compose file, golden OpenClaw config (the user install path)
-examples/           # demo PRDs/roadmaps + the launchable first-run sample project
-install.sh          # provisioning script (run by the container on every boot; guest mode for dev installs)
-```
-
-Pipeline state (lock, queue, event log, ideas) lives in `<repo>/.autodev/`; OpenClaw's own config and agent workspaces live under `~/.openclaw`. `ui/server.py` (all API routes) and `autodev/pipeline/orchestrator.py` (the whole state machine) are intentionally single-file to keep control flow auditable; read [CLAUDE.md](CLAUDE.md) before refactoring either. The full spec is [autodev/docs/PIPELINE-SPEC.md](autodev/docs/PIPELINE-SPEC.md).
+The pipeline lives in `autodev/` (orchestrator, gate scripts, skill library, agent identities, and the OpenClaw plugin), the FastAPI server and single-file React dashboard in `ui/`, and the Docker install in `deploy/`. Pipeline state lives in `<repo>/.autodev/`, and OpenClaw's config and agent workspaces under `~/.openclaw`. `ui/server.py` and `autodev/pipeline/orchestrator.py` are intentionally single-file to keep control flow auditable; read [CLAUDE.md](CLAUDE.md) before refactoring either. The full spec is [autodev/docs/PIPELINE-SPEC.md](autodev/docs/PIPELINE-SPEC.md).
 
 ---
 
