@@ -4,10 +4,12 @@ This project follows [Semantic Versioning](https://semver.org/). Format follows 
 
 > **Pre-1.0 development history.** Lullabeast was built across many TDD phases, each recorded in detail. The full, verbose engineering log — every fix, refactor, and decision, with internal phase tags (`P1 Stage *`, `T6.*`) and incident IDs — lives in **[`docs/archive/CHANGELOG-full.md`](docs/archive/CHANGELOG-full.md)**. That archive remains the system-of-record for the pre-release period. From `0.1.0` onward, this file carries concise, user-facing release notes.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-21
+
+The model-picker release. DeepSeek V4.1 Flash 1214 leads the defaults, the picker splits OpenRouter from Local and groups models by family, local servers can be refreshed from Settings and reached behind an auth proxy, and the README leads with Simple PII.
 
 ### Added
-- **Refresh a local server's models from Settings.** Models you load or remove on your local server after setup reach the pickers from Settings → Model roles, without restarting the container. It won't drop a model an agent is still assigned to.
+- **Refresh a local server's models from Settings.** Models you load or remove on your local server after setup reach the pickers from Settings → Model roles, without restarting the container, including a server you added in OpenClaw yourself. It won't drop a model an agent is still assigned to.
 - **Local model servers that need a key.** Set `LOCAL_MODEL_API_KEY` for a server behind an auth proxy (a GPU broker, LiteLLM, vLLM `--api-key`); it rides every model call and probe. A server that doesn't answer at boot now keeps its registered models instead of losing them.
 - **[docs/zoom](docs/zoom/README.md) explains Lullabeast level by level**, from the one-line pitch down to the rules each gate enforces, with every claim tied to the code it describes.
 
