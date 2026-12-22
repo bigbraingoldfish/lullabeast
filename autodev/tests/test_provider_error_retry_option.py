@@ -86,6 +86,16 @@ def test_limit_non_integer_or_negative_is_zero(monkeypatch, val):
 # Integration: _escalate_if_provider_rejected routing.
 # --------------------------------------------------------------------------- #
 
+@pytest.fixture(autouse=True)
+def pauses(monkeypatch):
+    """Record the wait before each retry instead of sitting through it."""
+    waited = []
+    monkeypatch.setattr(
+        orch_mod.Orchestrator, "_pause_before_provider_retry", lambda self, seconds: waited.append(seconds)
+    )
+    return waited
+
+
 def _bare_orch(tmp_path, monkeypatch, phase_state):
     monkeypatch.setattr(orch_mod, "PROJECT_ARTIFACTS_DIR", str(tmp_path))
     monkeypatch.setattr(orch_mod, "SYMLINK_TARGET", str(tmp_path))
@@ -228,3 +238,54 @@ def test_provider_retry_suffix_keys_off_counter(tmp_path, monkeypatch):
     assert orch._provider_retry_suffix() == ""
     (tmp_path / "phase_state.json").write_text(json.dumps({"provider_error_retries": 2}))
     assert orch._provider_retry_suffix() == "-pr2"
+
+
+# --------------------------------------------------------------------------- #
+# The wait: a rate limit is usually still on a second later.
+# --------------------------------------------------------------------------- #
+
+_real_pause = orch_mod.Orchestrator._pause_before_provider_retry
+
+
+def test_each_retry_waits_twice_as_long_up_to_a_cap(tmp_path, monkeypatch, pauses):
+    monkeypatch.setenv("PROVIDER_ERROR_RETRY", "5")
+    orch = _bare_orch(tmp_path, monkeypatch, {})
+    jsonl = _jsonl_with_error(tmp_path, "429 Provider returned error")
+
+    for _ in range(6):
+        orch._escalate_if_provider_rejected(jsonl, "Executor")
+
+    assert pauses == [30, 60, 120, 240, 240]
+    assert orch.state["current_agent"] == "escalation"
+
+
+def _fake_clock(monkeypatch, on_sleep=lambda now: None):
+    now = [1000.0]
+
+    def sleep(seconds):
+        now[0] += seconds
+        on_sleep(now[0])
+
+    monkeypatch.setattr(orch_mod.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(orch_mod.time, "sleep", sleep)
+    return now
+
+
+def test_pause_lasts_as_long_as_asked(tmp_path, monkeypatch):
+    orch = _bare_orch(tmp_path, monkeypatch, {})
+    now = _fake_clock(monkeypatch)
+
+    _real_pause(orch, 60)
+
+    assert now[0] == pytest.approx(1060, abs=2)
+
+
+def test_stop_ends_the_pause_and_is_left_for_the_main_loop(tmp_path, monkeypatch):
+    orch = _bare_orch(tmp_path, monkeypatch, {})
+    stop = tmp_path / "pipeline_stop_requested"
+    now = _fake_clock(monkeypatch, on_sleep=lambda t: stop.write_text("") if t >= 1010 else None)
+
+    _real_pause(orch, 240)
+
+    assert now[0] < 1015
+    assert stop.exists()

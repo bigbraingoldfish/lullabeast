@@ -518,6 +518,9 @@ class TestEnvExample:
         ):
             assert name in ENV_EXAMPLE, f".env.example is missing {name}"
 
+    def test_rate_limit_retry_offered(self):
+        assert "#PROVIDER_ERROR_RETRY=3" in ENV_EXAMPLE
+
     def test_anthropic_not_offered_in_env_example(self):
         assert "ANTHROPIC_API_KEY" not in ENV_EXAMPLE
 

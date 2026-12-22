@@ -994,6 +994,12 @@ def _is_transient_provider_error(msg: str) -> bool:
     return "429" in msg or "rate limit" in msg.lower()
 
 
+# Seconds to wait before the first provider-error retry, doubling for each further
+# one up to the cap: a per-minute rate limit is still on a second later.
+_PROVIDER_RETRY_PAUSE_SECONDS = 30
+_PROVIDER_RETRY_PAUSE_MAX = 240
+
+
 def provider_error_retry_limit() -> int:
     """Max number of *transient* provider-error (rate-limit) retries before escalating.
 
@@ -4200,8 +4206,9 @@ class Orchestrator:
 
         Opt-in override (``PROVIDER_ERROR_RETRY=N``): a *transient* provider rejection
         (rate-limit) re-invokes the same agent in place up to N times before escalating
-        (current_agent unchanged → the caller's ``continue`` re-runs it). See
-        :func:`provider_error_retry_limit` and :meth:`_provider_retry_suffix`.
+        (current_agent unchanged → the caller's ``continue`` re-runs it), pausing longer
+        before each one. See :func:`provider_error_retry_limit`,
+        :meth:`_pause_before_provider_retry` and :meth:`_provider_retry_suffix`.
         """
         msg = _session_jsonl_last_assistant_error_message(jsonl_path)
         if not msg or not _is_provider_rejected_error(msg):
@@ -4227,11 +4234,13 @@ class Orchestrator:
                 _ps = self.read_phase_state()
                 _ps["provider_error_retries"] = used + 1
                 self.write_phase_state_atomic(_ps)
+                pause = min(_PROVIDER_RETRY_PAUSE_SECONDS * 2 ** used, _PROVIDER_RETRY_PAUSE_MAX)
                 print(
                     f"[PROVIDER-RETRY] [{role_label}] Transient provider rejection "
-                    f"(retry {used + 1}/{limit}) — re-invoking instead of escalating: "
-                    f"{msg[:200]}"
+                    f"(retry {used + 1}/{limit} in {pause}s) — re-invoking instead of "
+                    f"escalating: {msg[:200]}"
                 )
+                self._pause_before_provider_retry(pause)
                 return True  # caller continues; current_agent unchanged → same agent re-runs
             print(
                 f"[PROVIDER-RETRY] [{role_label}] Transient provider rejection — retry "
@@ -4276,6 +4285,14 @@ class Orchestrator:
             f"ERR_MODEL_OVERRIDE_REJECTED ({role_label}): {detail[:240]}",
         )
         return True
+
+    def _pause_before_provider_retry(self, seconds: float) -> None:
+        """Give a rate limit time to clear. A pending STOP ends the pause but is NOT
+        consumed here: the loop-top ``_check_stop_requested()`` owns that."""
+        stop_file = os.path.join(PROJECT_ARTIFACTS_DIR, "pipeline_stop_requested")
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline and not os.path.exists(stop_file):
+            time.sleep(1)
 
     def _provider_error_retries(self) -> int:
         """Consecutive transient-provider-error retries already used this phase
