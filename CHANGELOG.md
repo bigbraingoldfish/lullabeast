@@ -19,6 +19,9 @@ The model-picker release. DeepSeek V4.1 Flash 1214 leads the defaults, Mistral 5
 - **The README leads with [Simple PII](https://github.com/bigbraingoldfish/simple-pii)**, a data privacy tool Lullabeast built from idea to open-source release, with its build history. Six benchmark builds follow, each with its phases, time, cost and hidden-test score, and the page loads 8 MB of media instead of 82. The troubleshooting table moved to SETUP.md.
 - **The executor, reviewer, prd-creator and escalation agents default to DeepSeek V4.1 Flash 1214**, at the same $0.15/$0.60 per million tokens as 1017, which stays in the picker. Roles you set in `.env` or the dashboard keep their model.
 
+### Fixed
+- **A model that takes OpenClaw's security notice at its word no longer refuses its phase.** OpenClaw labels every webhook message untrusted, and Mistral 5 Nano turned down coding tasks over it. The planner, executor and reviewer now know their starting message comes from the orchestrator.
+
 ## [1.2.0] - 2026-11-09
 
 The model-refresh and hardening release. DeepSeek V4.1 Flash leads the new defaults, the build loop is fixed against what live runs on them exposed, first boot is quiet, launching on an existing folder is safe, and completion reports work from your own computer.
