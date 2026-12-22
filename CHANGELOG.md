@@ -20,6 +20,7 @@ The model-picker release. DeepSeek V4.1 Flash 1214 leads the defaults, Mistral 5
 - **The executor, reviewer, prd-creator and escalation agents default to DeepSeek V4.1 Flash 1214**, at the same $0.15/$0.60 per million tokens as 1017, which stays in the picker. Roles you set in `.env` or the dashboard keep their model.
 
 ### Fixed
+- **A project queued more than once no longer shows as several running builds.** Launching it marked every one of its rows as running and closed only one, and the leftovers kept auto mode from starting anything else. Leftover rows now close as completed.
 - **A model that takes OpenClaw's security notice at its word no longer refuses its phase.** OpenClaw labels every webhook message untrusted, and Mistral 5 Nano turned down coding tasks over it. The planner, executor and reviewer now know their starting message comes from the orchestrator.
 
 ## [1.2.0] - 2026-11-09

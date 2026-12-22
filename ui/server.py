@@ -1785,8 +1785,24 @@ def _mutate_queue_file(config, mutate_fn, *, max_retries=QUEUE_MAX_CAS_RETRIES):
     )
 
 
+def _queue_row_finished(e: dict) -> bool:
+    """True when the row's last finish is later than its last start."""
+    done = e.get("completed_at")
+    return bool(done) and done >= (e.get("started_at") or "")
+
+
+def _queue_release_active_row(e: dict) -> None:
+    """Take a row out of ACTIVE: COMPLETED when its run finished, else READY."""
+    if _queue_row_finished(e):
+        e["state"] = "COMPLETED"
+    else:
+        e["state"] = "READY"
+        e["started_at"] = None
+    scrub_parked_fields(e)
+
+
 def _queue_demote_stale_active_entries(config: dict, canonical_real: str) -> bool:
-    """Demote queue rows stuck in ACTIVE whose project_path realpath != *canonical*.
+    """Release ACTIVE rows whose project_path realpath != *canonical*, or whose run finished.
 
     ``canonical_real`` may be any path string that resolves to the canonical project
     directory (typically the same realpath as ``pipeline_state.json`` ``project_path``).
@@ -1806,33 +1822,14 @@ def _queue_demote_stale_active_entries(config: dict, canonical_real: str) -> boo
         return False
 
     def _apply(q):
-        entries = q.get("queue", [])
-        if not entries:
-            raise QueueAbort()
         changed = False
-        for e in entries:
+        for e in q.get("queue", []):
             if e.get("state") != "ACTIVE":
                 continue
-            ep = (e.get("project_path") or "").strip()
-            if not ep:
-                e["state"] = "READY"
-                e["started_at"] = None
-                scrub_parked_fields(e)
-                changed = True
+            if _queue_entry_realpath(e) == target and not _queue_row_finished(e):
                 continue
-            try:
-                er = os.path.realpath(os.path.expanduser(ep))
-            except OSError:
-                e["state"] = "READY"
-                e["started_at"] = None
-                scrub_parked_fields(e)
-                changed = True
-                continue
-            if er != target:
-                e["state"] = "READY"
-                e["started_at"] = None
-                scrub_parked_fields(e)
-                changed = True
+            _queue_release_active_row(e)
+            changed = True
         if not changed:
             raise QueueAbort()
         return True
@@ -1869,18 +1866,26 @@ def _queue_entry_realpath(e: dict) -> str | None:
         return None
 
 
+def _queue_row_for_project(entries: list, project_real: str) -> dict | None:
+    """The row that stands for a project, which has one per time it was queued:
+    the running row, else an unfinished one, else the front one."""
+    def rank(e):
+        finished = e.get("state") == "COMPLETED" or _queue_row_finished(e)
+        return finished, e.get("state") != "ACTIVE", e.get("position") or 0
+
+    matches = [e for e in entries if isinstance(e, dict) and _queue_entry_realpath(e) == project_real]
+    return min(matches, key=rank, default=None)
+
+
 def _queue_entry_for_project(config: dict, project_real: str) -> dict | None:
-    """Lowest-position queue entry whose project_path realpath == *project_real* (read-only)."""
+    """The project's row in the queue file (see :func:`_queue_row_for_project`; read-only)."""
     if not project_real:
         return None
     try:
         entries = (_read_queue_file(config) or {}).get("queue") or []
     except Exception:
         return None
-    matches = [e for e in entries if isinstance(e, dict) and _queue_entry_realpath(e) == project_real]
-    if not matches:
-        return None
-    return min(matches, key=lambda e: e.get("position") or 0)
+    return _queue_row_for_project(entries, project_real)
 
 
 def _entry_is_parked_escalation(entry: dict | None) -> bool:
@@ -1894,12 +1899,11 @@ def _entry_is_parked_escalation(entry: dict | None) -> bool:
 
 
 def _queue_mark_matching_entry_active(config: dict, project_real: str) -> None:
-    """Align queue with the orchestrator spawn path: demote stale ACTIVE, promote match, pin to front.
+    """Align queue with the orchestrator spawn path: one ACTIVE row, the project's, at the front.
 
-    Demotes any ACTIVE row whose project_path realpath differs from *project_real*,
-    sets ACTIVE + ``started_at`` on matching rows, then moves matching rows to positions
-    ``1..M`` (stable order), with all other rows following in their prior relative order.
-    Single atomic write when anything changes.
+    Releases every other ACTIVE row, sets ACTIVE + ``started_at`` on the project's row
+    (:func:`_queue_row_for_project`) and moves it to position 1, with all other rows
+    following in their prior relative order. Single atomic write when anything changes.
     """
     from datetime import datetime, timezone as tz
 
@@ -1915,59 +1919,33 @@ def _queue_mark_matching_entry_active(config: dict, project_real: str) -> None:
     now = datetime.now(tz.utc).isoformat()
 
     def _apply(q):
-        entries = q.get("queue", [])
-        if not entries:
-            raise QueueAbort()
+        entries = sorted(q.get("queue", []), key=lambda x: x.get("position") or 0)
+        row = _queue_row_for_project(entries, target)
         changed = False
         for e in entries:
-            if e.get("state") != "ACTIVE":
-                continue
-            er = _queue_entry_realpath(e)
-            if er is None:
-                e["state"] = "READY"
-                e["started_at"] = None
-                scrub_parked_fields(e)
-                changed = True
-                continue
-            if er != target:
-                e["state"] = "READY"
-                e["started_at"] = None
-                scrub_parked_fields(e)
+            if e is not row and e.get("state") == "ACTIVE":
+                _queue_release_active_row(e)
                 changed = True
 
-        by_position = sorted(entries, key=lambda x: x.get("position") or 0)
-        matching = []
-        non_matching = []
-        for e in by_position:
-            er = _queue_entry_realpath(e)
-            if er is not None and er == target:
-                matching.append(e)
-            else:
-                non_matching.append(e)
-
-        for e in matching:
-            if e.get("state") != "ACTIVE":
-                e["state"] = "ACTIVE"
-                changed = True
-            if not e.get("started_at"):
-                e["started_at"] = now
+        if row is not None:
+            if _queue_row_finished(row):
+                row["started_at"] = None  # a new run gets a new clock
+            if row.get("state") != "ACTIVE" or not row.get("started_at"):
+                row["state"] = "ACTIVE"
+                row["started_at"] = row.get("started_at") or now
                 changed = True
             # An entry being (re)activated must not carry stale park metadata.
-            if scrub_parked_fields(e):
+            if scrub_parked_fields(row):
                 changed = True
-
-        if matching:
-            new_order = matching + non_matching
-            for i, e in enumerate(new_order, start=1):
+            entries = [row] + [e for e in entries if e is not row]
+            for i, e in enumerate(entries, start=1):
                 if e.get("position") != i:
                     changed = True
                 e["position"] = i
-            q["queue"] = new_order
-        elif changed:
-            q["queue"] = by_position
 
         if not changed:
             raise QueueAbort()
+        q["queue"] = entries
         return True
 
     try:

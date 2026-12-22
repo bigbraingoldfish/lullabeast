@@ -554,3 +554,128 @@ def test_demote_stale_active_entries_scrubs_parked(paths, monkeypatch):
     assert row["state"] == "READY"
     for k in _PARKED_FIELDS:
         assert k not in row, f"{k} should be scrubbed when demoting a stale ACTIVE row"
+
+
+# ── One project queued more than once (a row per round) ──────────────────────
+
+
+def _done(name, project_abs, position, state="COMPLETED"):
+    """A row that ran and finished; ``state`` ACTIVE makes it a leftover."""
+    e = _entry(name, project_abs, state, position)
+    e["started_at"] = "2026-12-18T10:00:00+00:00"
+    e["completed_at"] = "2026-12-18T12:00:00+00:00"
+    return e
+
+
+def _reconcile_cfg(paths):
+    return {
+        "pipeline_queue_path": str(paths["queue_file"]),
+        "pipeline_state_path": str(paths["state_file"]),
+    }
+
+
+def _rows(paths):
+    with open(paths["queue_file"]) as f:
+        return {e["name"]: e for e in json.load(f)["queue"]}
+
+
+def test_launching_a_requeued_project_runs_only_its_new_row(paths):
+    from ui import server as srv
+
+    a = paths["proj_a"]
+    _write_queue(paths["queue_file"], [
+        _done("round-1", a, 1), _done("round-2", a, 2),
+        _entry("other", paths["proj_b"], "READY", 3), _entry("round-3", a, "READY", 4),
+    ])
+
+    srv._queue_mark_matching_entry_active(_reconcile_cfg(paths), a)
+
+    rows = _rows(paths)
+    assert {n: e["state"] for n, e in rows.items()} == {
+        "round-1": "COMPLETED", "round-2": "COMPLETED", "other": "READY", "round-3": "ACTIVE",
+    }
+    assert rows["round-3"]["position"] == 1
+    assert rows["round-1"]["completed_at"] == "2026-12-18T12:00:00+00:00"
+
+
+def test_relaunching_a_finished_project_restarts_its_clock(paths):
+    from ui import server as srv
+
+    a = paths["proj_a"]
+    _write_queue(paths["queue_file"], [_done("round-1", a, 1), _done("round-2", a, 2)])
+
+    srv._queue_mark_matching_entry_active(_reconcile_cfg(paths), a)
+
+    rows = _rows(paths)
+    assert [rows["round-1"]["state"], rows["round-2"]["state"]] == ["ACTIVE", "COMPLETED"]
+    assert rows["round-1"]["started_at"] > rows["round-1"]["completed_at"]
+
+
+def test_resuming_keeps_the_running_row_and_closes_leftovers(paths):
+    from ui import server as srv
+
+    a = paths["proj_a"]
+    running = _entry("round-3", a, "ACTIVE", 3)
+    _write_queue(paths["queue_file"], [_done("round-1", a, 1, "ACTIVE"), _done("round-2", a, 2), running])
+
+    srv._queue_mark_matching_entry_active(_reconcile_cfg(paths), a)
+
+    rows = _rows(paths)
+    assert {n: e["state"] for n, e in rows.items()} == {
+        "round-1": "COMPLETED", "round-2": "COMPLETED", "round-3": "ACTIVE",
+    }
+    assert rows["round-3"]["started_at"] == running["started_at"]
+
+
+@pytest.mark.parametrize("target", ["proj_a", "proj_b"])
+def test_leftover_active_rows_close_as_completed(paths, target):
+    """Closed whichever project the pipeline is on, and never sent back to
+    READY, where auto mode would build the finished project again."""
+    from ui import server as srv
+
+    a = paths["proj_a"]
+    _write_queue(paths["queue_file"], [_done("round-1", a, 1), _done("round-2", a, 2, "ACTIVE")])
+
+    assert srv._queue_demote_stale_active_entries(_reconcile_cfg(paths), paths[target]) is True
+
+    assert _rows(paths)["round-2"]["state"] == "COMPLETED"
+    assert srv._queue_demote_stale_active_entries(_reconcile_cfg(paths), paths[target]) is False
+
+
+def test_leftover_rows_do_not_block_the_next_project(paths):
+    from ui import server as srv
+
+    a, b = paths["proj_a"], paths["proj_b"]
+    _write_queue(paths["queue_file"], [
+        _done("round-1", a, 1), _done("round-2", a, 2, "ACTIVE"), _entry("next", b, "READY", 3),
+    ], "auto")
+    _write_state(paths["state_file"], a, "PIPELINE_COMPLETE")
+
+    with patch.object(srv, "_run_preflight_checks", return_value=[]), \
+            patch.object(srv, "_spawn_orchestrator", return_value={"ok": True}):
+        out = srv._queue_run_trigger_next_logic(_reconcile_cfg(paths))
+
+    assert out == {"ok": True, "started": "next"}
+
+
+def test_a_restarted_row_is_not_a_leftover(paths):
+    """A row restarted after an earlier finish still carries that finish."""
+    from ui import server as srv
+
+    a = paths["proj_a"]
+    row = _done("round-1", a, 1, "ACTIVE")
+    row["started_at"] = "2026-12-19T09:00:00+00:00"
+    _write_queue(paths["queue_file"], [row])
+
+    assert srv._queue_demote_stale_active_entries(_reconcile_cfg(paths), a) is False
+    assert _rows(paths)["round-1"]["state"] == "ACTIVE"
+
+
+def test_a_projects_row_is_its_unfinished_one(paths):
+    """Resume and switch look the row up to tell whether it is parked."""
+    from ui import server as srv
+
+    a = paths["proj_a"]
+    _write_queue(paths["queue_file"], [_done("round-1", a, 1), _entry("round-2", a, "ESCALATION", 2)])
+
+    assert srv._queue_entry_for_project(_reconcile_cfg(paths), os.path.realpath(a))["name"] == "round-2"
