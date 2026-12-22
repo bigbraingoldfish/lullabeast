@@ -13040,12 +13040,13 @@
 
         function ModelProbeStatus({ probe, onRetry, testid }) {
             if (!probe || probe.state === "not_probeable") return null;
-            const dead = probe.state === "unreachable";
+            const keyRejected = probe.state === "key_rejected";
+            const dead = probe.state === "unreachable" || keyRejected;
             const checking = probe.state === "checking";
             const txt = checking
                 ? "checking the model server…"
                 : dead
-                    ? "model server unreachable"
+                    ? (keyRejected ? "model server needs a valid key" : "model server unreachable")
                     : probe.serves_model === false
                         ? "server up, model not loaded"
                         : "server reachable" + (probe.latency_ms != null ? " · " + probe.latency_ms + "ms" : "");
@@ -15253,9 +15254,10 @@
                                 const plan = localCheck.plan || {};
                                 const added = plan.added || [];
                                 const removed = plan.removed || [];
+                                const live = plan.state === "live";
                                 const strandedRoles = Object.keys(plan.stranded || {});
                                 const roleLabel = (role) => (MODEL_ROLE_INFO[role] || { label: role }).label;
-                                const blocked = localCheck.state === "error" || (localCheck.state === "ready" && (!plan.reachable || strandedRoles.length > 0));
+                                const blocked = localCheck.state === "error" || (localCheck.state === "ready" && (!live || strandedRoles.length > 0));
                                 return (
                                     <div className={"ms-pending" + (blocked ? " ms-pending--blocked" : "")} data-testid="model-local-refresh">
                                         {localCheck.state === "checking" && (
@@ -15264,24 +15266,26 @@
                                         {localCheck.state === "error" && (
                                             <p className="ms-pending__warn" style={{ margin: 0 }}>⚠ {localCheck.message}</p>
                                         )}
-                                        {localCheck.state === "ready" && !plan.reachable && (
+                                        {localCheck.state === "ready" && !live && (
                                             <p className="ms-pending__warn" style={{ margin: 0 }} data-testid="model-local-refresh-unreachable">
-                                                ⚠ {plan.url} did not answer. Start the server and check again.
+                                                ⚠ {plan.url} {plan.state === "key_rejected"
+                                                    ? "is up but needs a valid key. Set LOCAL_MODEL_API_KEY in deploy/.env and restart the container, or correct the provider's key in OpenClaw."
+                                                    : "did not answer. Start the server and check again."}
                                             </p>
                                         )}
-                                        {localCheck.state === "ready" && plan.reachable && strandedRoles.length > 0 && (
+                                        {localCheck.state === "ready" && live && strandedRoles.length > 0 && (
                                             <p className="ms-pending__warn" data-testid="model-local-refresh-stranded">
                                                 ⚠ {strandedRoles.map((role) => `${roleLabel(role)} uses ${plan.stranded[role]}`).join("; ")}, which
                                                 the server no longer serves. Load it again or move {strandedRoles.length === 1 ? "that agent" : "those agents"} to
                                                 another model, then check again.
                                             </p>
                                         )}
-                                        {localCheck.state === "ready" && plan.reachable && added.length === 0 && removed.length === 0 && (
+                                        {localCheck.state === "ready" && live && added.length === 0 && removed.length === 0 && (
                                             <p className="ms-pending__count" style={{ margin: 0 }} data-testid="model-local-refresh-up-to-date">
                                                 ✓ Up to date: {plan.url} serves the {(plan.registered || []).length} local model{(plan.registered || []).length === 1 ? "" : "s"} already in the catalog.
                                             </p>
                                         )}
-                                        {localCheck.state === "ready" && plan.reachable && (added.length > 0 || removed.length > 0) && (
+                                        {localCheck.state === "ready" && live && (added.length > 0 || removed.length > 0) && (
                                             <div className="ms-diff" data-testid="model-local-refresh-diff">
                                                 {added.map((id) => (
                                                     <div className="ms-diff__row" key={"+" + id}>
@@ -15308,7 +15312,7 @@
                                             <button type="button" className="ms-btn ms-btn--ghost" disabled={saving} onClick={() => setLocalCheck(null)}>
                                                 Close
                                             </button>
-                                            {localCheck.state === "ready" && plan.reachable && (added.length > 0 || removed.length > 0) && (
+                                            {localCheck.state === "ready" && live && (added.length > 0 || removed.length > 0) && (
                                                 <button
                                                     type="button"
                                                     className="ms-btn ms-btn--primary"

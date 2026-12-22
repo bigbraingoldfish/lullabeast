@@ -64,8 +64,9 @@ def cfg(tmp_path):
 
 
 def _serving(models, metadata=None):
-    """Patch the live probes: the server lists ``models`` (None = no answer)."""
-    probe = patch("ui.server._local_models.probe_openai_models", return_value=models)
+    """Patch the live probes: the server lists ``models``, or is in the state named."""
+    answer = (models, []) if isinstance(models, str) else ("live", models)
+    probe = patch("ui.server._local_models.probe_local_server", return_value=answer)
     meta = patch("ui.server._local_models.probe_model_metadata", return_value=metadata or {})
     return probe, meta
 
@@ -103,7 +104,7 @@ class TestLocalModelsPreview:
         probe.assert_called_once_with(BASE, api_key=None)
         assert body["wired"] is True
         assert body["url"] == BASE
-        assert body["reachable"] is True
+        assert body["state"] == "live"
         assert body["registered"] == ["qwen3.5", "llama3-text"]
         assert body["added"] == [] and body["removed"] == []
         assert body["stranded"] == {}
@@ -133,10 +134,11 @@ class TestLocalModelsPreview:
         assert body["removed"] == ["qwen3.5"]
         assert body["stranded"] == {"escalation": "local/qwen3.5"}
 
-    def test_unreachable_server(self, cfg):
-        r, _ = _get(cfg, None)
+    @pytest.mark.parametrize("state", ["unreachable", "key_rejected"])
+    def test_server_not_live(self, cfg, state):
+        r, _ = _get(cfg, state)
         body = r.json()
-        assert body["reachable"] is False
+        assert body["state"] == state
         assert body["added"] == [] and body["removed"] == [] and body["stranded"] == {}
 
     def test_503_without_openclaw_json(self, tmp_path):
@@ -185,10 +187,11 @@ class TestLocalModelsRefresh:
         assert "escalation" in detail and "local/qwen3.5" in detail
         assert not _marker(cfg).exists()
 
-    def test_409_when_the_server_does_not_answer(self, cfg):
-        r = _post(cfg, None)
+    @pytest.mark.parametrize("state,why", [("unreachable", "did not answer"), ("key_rejected", "needs a valid key")])
+    def test_409_when_the_server_is_not_live(self, cfg, state, why):
+        r = _post(cfg, state)
         assert r.status_code == 409
-        assert BASE in r.json()["detail"]
+        assert BASE in r.json()["detail"] and why in r.json()["detail"]
         assert not _marker(cfg).exists()
 
     def test_409_when_the_server_lists_no_models(self, cfg):
@@ -240,7 +243,7 @@ class TestServerKey:
     def test_liveness_probe_sends_the_key(self, tmp_path):
         cfg = self._keyed(tmp_path)
         with patch("ui.server.load_config", return_value=cfg), patch(
-            "ui.server._local_models.probe_openai_models", return_value=["qwen3.5"]
+            "ui.server._local_models.probe_local_server", return_value=("live", ["qwen3.5"])
         ) as probe:
             r = client.get("/api/models/probe", params={"model": "local/qwen3.5"})
         assert r.json()["state"] == "live"
@@ -249,7 +252,7 @@ class TestServerKey:
     def test_no_response_carries_the_key(self, tmp_path):
         cfg = self._keyed(tmp_path)
         with patch("ui.server.load_config", return_value=cfg), patch(
-            "ui.server._local_models.probe_openai_models", return_value=["qwen3.5"]
+            "ui.server._local_models.probe_local_server", return_value=("live", ["qwen3.5"])
         ), patch("ui.server._local_models.probe_model_metadata", return_value={}):
             bodies = [
                 client.get("/api/models/local").text,

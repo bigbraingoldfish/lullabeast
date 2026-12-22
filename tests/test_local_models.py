@@ -2,7 +2,7 @@
 
 The shared LOCAL_MODEL_URL wiring contract (v1.0.0 Phase 3, B2/B4). Nothing
 here touches the network: every probe is exercised by monkeypatching
-urllib.request.urlopen (probe_openai_models) or the module-level probe
+urllib.request.urlopen (probe_local_server) or the module-level probe
 (discover_local_servers).
 """
 
@@ -70,7 +70,7 @@ class TestNormalize:
             local_models.normalize_local_base_url("http:///v1")
 
 
-# ── probe_openai_models ──────────────────────────────────────────────────────
+# ── probe_local_server ───────────────────────────────────────────────────────
 
 class _FakeResp:
     def __init__(self, raw: bytes):
@@ -100,46 +100,53 @@ class TestProbe:
             {"data": [{"id": "qwen3.5-27b"}, {"id": "llama3"}]}
         ).encode()
         self._patch_urlopen(monkeypatch, raw=payload)
-        assert local_models.probe_openai_models("http://h:11434/v1") == [
-            "qwen3.5-27b",
-            "llama3",
-        ]
+        assert local_models.probe_local_server("http://h:11434/v1") == (
+            "live", ["qwen3.5-27b", "llama3"],
+        )
 
-    def test_non_json_returns_none(self, monkeypatch):
+    @pytest.mark.parametrize("status,state", [(401, "key_rejected"), (403, "key_rejected"), (500, "unreachable")])
+    def test_error_status(self, monkeypatch, status, state):
+        import io
+        import urllib.error
+
+        self._patch_urlopen(monkeypatch, exc=urllib.error.HTTPError("http://h", status, "no", {}, io.BytesIO()))
+        assert local_models.probe_local_server("http://h:11434/v1", api_key="old") == (state, [])
+
+    def test_non_json_is_unreachable(self, monkeypatch):
         self._patch_urlopen(monkeypatch, raw=b"<html>not json</html>")
-        assert local_models.probe_openai_models("http://h:11434/v1") is None
+        assert local_models.probe_local_server("http://h:11434/v1") == ("unreachable", [])
 
-    def test_missing_data_returns_none(self, monkeypatch):
+    def test_missing_data_is_unreachable(self, monkeypatch):
         self._patch_urlopen(monkeypatch, raw=json.dumps({"models": []}).encode())
-        assert local_models.probe_openai_models("http://h:11434/v1") is None
+        assert local_models.probe_local_server("http://h:11434/v1") == ("unreachable", [])
 
-    def test_non_dict_payload_returns_none(self, monkeypatch):
+    def test_non_dict_payload_is_unreachable(self, monkeypatch):
         self._patch_urlopen(monkeypatch, raw=json.dumps([1, 2, 3]).encode())
-        assert local_models.probe_openai_models("http://h:11434/v1") is None
+        assert local_models.probe_local_server("http://h:11434/v1") == ("unreachable", [])
 
-    def test_connection_error_returns_none(self, monkeypatch):
+    def test_connection_error_is_unreachable(self, monkeypatch):
         import urllib.error
 
         self._patch_urlopen(
             monkeypatch, exc=urllib.error.URLError("connection refused")
         )
-        assert local_models.probe_openai_models("http://h:11434/v1") is None
+        assert local_models.probe_local_server("http://h:11434/v1") == ("unreachable", [])
 
-    def test_os_error_returns_none(self, monkeypatch):
+    def test_os_error_is_unreachable(self, monkeypatch):
         self._patch_urlopen(monkeypatch, exc=OSError("boom"))
-        assert local_models.probe_openai_models("http://h:11434/v1") is None
+        assert local_models.probe_local_server("http://h:11434/v1") == ("unreachable", [])
 
     def test_zero_models_returns_empty_list(self, monkeypatch):
-        # An answering server with nothing loaded is usable: [] not None.
+        # An answering server with nothing loaded is usable.
         self._patch_urlopen(monkeypatch, raw=json.dumps({"data": []}).encode())
-        assert local_models.probe_openai_models("http://h:11434/v1") == []
+        assert local_models.probe_local_server("http://h:11434/v1") == ("live", [])
 
     def test_malformed_entries_filtered(self, monkeypatch):
         payload = json.dumps(
             {"data": [{"id": "ok"}, {"id": ""}, {"id": "  "}, {"noid": 1}, "str", 5]}
         ).encode()
         self._patch_urlopen(monkeypatch, raw=payload)
-        assert local_models.probe_openai_models("http://h:11434/v1") == ["ok"]
+        assert local_models.probe_local_server("http://h:11434/v1") == ("live", ["ok"])
 
 
 # ── probe_model_metadata ─────────────────────────────────────────────────────
@@ -228,13 +235,11 @@ class TestMetadataProbe:
 
 class TestDiscover:
     def test_only_answering_ports_returned(self, monkeypatch):
-        # Only Ollama's port answers; the other two probe to None.
+        # Only Ollama's port answers.
         def fake_probe(base_url, timeout=None):
-            if ":11434/" in base_url:
-                return ["mistral"]
-            return None
+            return ("live", ["mistral"]) if ":11434/" in base_url else ("unreachable", [])
 
-        monkeypatch.setattr(local_models, "probe_openai_models", fake_probe)
+        monkeypatch.setattr(local_models, "probe_local_server", fake_probe)
         found = local_models.discover_local_servers(host="host.docker.internal")
         assert len(found) == 1
         hit = found[0]
@@ -245,14 +250,14 @@ class TestDiscover:
 
     def test_none_answering_returns_empty(self, monkeypatch):
         monkeypatch.setattr(
-            local_models, "probe_openai_models", lambda base_url, timeout=None: None
+            local_models, "probe_local_server", lambda base_url, timeout=None: ("unreachable", [])
         )
         assert local_models.discover_local_servers() == []
 
     def test_answering_with_zero_models_is_a_hit(self, monkeypatch):
-        # [] is a usable server (nothing loaded yet), so it must be returned.
+        # Nothing loaded yet is still a usable server, so it must be returned.
         monkeypatch.setattr(
-            local_models, "probe_openai_models", lambda base_url, timeout=None: []
+            local_models, "probe_local_server", lambda base_url, timeout=None: ("live", [])
         )
         found = local_models.discover_local_servers()
         # All three known servers "answer" with empty model lists.
@@ -562,12 +567,12 @@ class TestApiKey:
 
     def test_model_list_probe_sends_the_key(self, monkeypatch):
         seen = self._capture(monkeypatch)
-        assert local_models.probe_openai_models("http://h:8098/v1", api_key="tok") == ["m1"]
+        assert local_models.probe_local_server("http://h:8098/v1", api_key="tok") == ("live", ["m1"])
         assert seen[0].get("Authorization") == "Bearer tok"
 
     def test_no_key_sends_no_auth_header(self, monkeypatch):
         seen = self._capture(monkeypatch)
-        local_models.probe_openai_models("http://h:8098/v1")
+        local_models.probe_local_server("http://h:8098/v1")
         assert "Authorization" not in seen[0]
 
     def test_metadata_probe_sends_the_key(self, monkeypatch):

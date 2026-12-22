@@ -797,11 +797,12 @@ class TestSetupMode:
 
     def test_local_wiring_sends_the_key_and_keeps_models_on_no_answer(self):
         # A server behind an auth proxy needs LOCAL_MODEL_API_KEY on the probes
-        # and on the provider entry; one that doesn't answer at boot keeps the
-        # registered local models instead of wiping them.
+        # and on the provider entry; one that doesn't answer or rejects the key
+        # at boot keeps the registered local models instead of wiping them.
         assert 'os.environ.get("LOCAL_MODEL_API_KEY")' in ENTRYPOINT
-        assert "probe_openai_models(base, api_key=api_key)" in ENTRYPOINT
-        assert "local_models.model_ids_or_prior(current, probed)" in ENTRYPOINT
+        assert "state, probed = local_models.probe_local_server(base, api_key=api_key)" in ENTRYPOINT
+        assert 'local_models.model_ids_or_prior(current, probed if state == "live" else None)' in ENTRYPOINT
+        assert 'if state == "key_rejected"' in ENTRYPOINT
         assert "merge_local_provider(current, entry, api_key=api_key)" in ENTRYPOINT
 
     def test_local_tuning_overrides_scoped_to_tuning_target(self):

@@ -8892,9 +8892,9 @@ def _probe_model_ref(oc: dict, ref: str) -> dict:
         return {"state": "not_probeable"}
     provider = ((oc.get("models") or {}).get("providers") or {}).get(provider_name)
     started = time.monotonic()
-    models = _local_models.probe_openai_models(base, api_key=_local_api_key(provider))
-    if models is None:
-        return {"state": "unreachable", "base_url": base}
+    state, models = _local_models.probe_local_server(base, api_key=_local_api_key(provider))
+    if state != "live":
+        return {"state": state, "base_url": base}
     return {
         "state": "live",
         "latency_ms": int((time.monotonic() - started) * 1000),
@@ -8903,9 +8903,18 @@ def _probe_model_ref(oc: dict, ref: str) -> dict:
     }
 
 
+# What to do about a local server that answers 401 or 403.
+_LOCAL_KEY_FIX = (
+    "is up but needs a valid key. Set LOCAL_MODEL_API_KEY in deploy/.env and restart "
+    "the container, or correct the provider's key in OpenClaw."
+)
+
+
 def _probe_warning_for(oc: dict, ref: str) -> Optional[str]:
-    """A user-facing sentence when the model's backing server looks down, else None."""
+    """A user-facing sentence when the model's backing server can't serve it, else None."""
     probe = _probe_model_ref(oc, ref)
+    if probe["state"] == "key_rejected":
+        return f"The server behind {ref} {_LOCAL_KEY_FIX}"
     if probe["state"] == "unreachable":
         return (
             f"{ref} did not answer a liveness check: its server at "
@@ -8925,7 +8934,7 @@ def get_models_probe(model: str = ""):
     """Liveness of the server behind a registered model.
 
     Query: ``model=<provider/model-id>``. Returns {"state": "live"|
-    "unreachable"|"not_probeable", "model", and for local providers
+    "key_rejected"|"unreachable"|"not_probeable", "model", and for local providers
     "base_url" plus "latency_ms"/"serves_model" when live}. Read-only and
     bounded (one GET, local_models.DEFAULT_PROBE_TIMEOUT); pickers use it to
     flag a dead local server at assignment time instead of letting the run
@@ -9235,19 +9244,19 @@ def _local_refresh_plan(config: dict) -> dict:
         if isinstance(m, dict) and isinstance(m.get("id"), str)
     ]
     api_key = _local_api_key(provider)
-    live = _local_models.probe_openai_models(base_url, api_key=api_key)
+    state, live = _local_models.probe_local_server(base_url, api_key=api_key)
     plan = {
         "wired": True,
         "url": base_url,
-        "reachable": live is not None,
-        "live": live or [],
+        "state": state,
+        "live": live,
         "registered": registered,
         "added": [],
         "removed": [],
         "details": {},
         "stranded": {},
     }
-    if live is None:
+    if state != "live":
         return plan
     plan["added"] = [m for m in live if m not in registered]
     plan["removed"] = [m for m in registered if m not in live]
@@ -9300,9 +9309,10 @@ def _record_local_server(config: dict, url: str) -> None:
 def get_models_local():
     """Preview a local model refresh: what the wired server serves now against
     the registered models. {"wired": false} when no local server is wired;
-    otherwise {wired, supported, url, reachable, live, registered, added,
-    removed, details, stranded}, where ``stranded`` maps each role assigned to
-    a model the server no longer serves to that model."""
+    otherwise {wired, supported, url, state, live, registered, added, removed,
+    details, stranded}, where ``state`` is ``live``, ``key_rejected`` or
+    ``unreachable`` and ``stranded`` maps each role assigned to a model the
+    server no longer serves to that model."""
     config = load_config()
     plan = _local_refresh_plan(config)
     plan["supported"] = _models_write_supported(config)
@@ -9314,8 +9324,8 @@ def post_models_local_refresh():
     """Re-read the wired local server: request the config apply that rebuilds
     the local model list. No apply (and no gateway restart) when nothing
     changed. 409 when the shared model-write guard refuses, no server is wired,
-    the server does not answer or lists no models (the rebuild would drop every
-    local model), or a role uses a model the server no longer serves.
+    the server does not answer, rejects the key or lists no models (the rebuild
+    would drop every local model), or a role uses a model it no longer serves.
     On success: {"ok": true, "restarting": bool, "added": [...], "removed": [...]}.
     """
     config = load_config()
@@ -9328,7 +9338,9 @@ def post_models_local_refresh():
     if not plan["wired"]:
         raise HTTPException(status_code=409, detail="No local model server is wired.")
     url = plan["url"]
-    if not plan["reachable"]:
+    if plan["state"] == "key_rejected":
+        raise HTTPException(status_code=409, detail=f"Nothing was changed: {url} {_LOCAL_KEY_FIX}")
+    if plan["state"] != "live":
         raise HTTPException(
             status_code=409,
             detail=f"{url} did not answer, so nothing was changed. Start the server and try again.",

@@ -276,16 +276,24 @@ def _add_local_base_url(cfg):
 
 def test_post_local_server_down_still_saves_with_warning(cfg):
     _add_local_base_url(cfg)
-    with patch("ui.server._local_models.probe_openai_models", return_value=None):
+    with patch("ui.server._local_models.probe_local_server", return_value=("unreachable", [])):
         r = _post(cfg, {"raw_id": "CORE-1", "role": "planner", "model": UNDECLARED})
     assert r.status_code == 200
     assert "liveness check" in r.json()["warning"]
     assert _overrides_path(cfg).exists()
 
 
+def test_post_local_server_rejecting_the_key_warns(cfg):
+    _add_local_base_url(cfg)
+    with patch("ui.server._local_models.probe_local_server", return_value=("key_rejected", [])):
+        r = _post(cfg, {"raw_id": "CORE-1", "role": "planner", "model": UNDECLARED})
+    assert r.status_code == 200
+    assert "needs a valid key" in r.json()["warning"]
+
+
 def test_post_local_model_not_served_warns(cfg):
     _add_local_base_url(cfg)
-    with patch("ui.server._local_models.probe_openai_models", return_value=["other"]):
+    with patch("ui.server._local_models.probe_local_server", return_value=("live", ["other"])):
         r = _post(cfg, {"raw_id": "CORE-1", "role": "planner", "model": UNDECLARED})
     assert r.status_code == 200
     assert "does not list that model" in r.json()["warning"]
@@ -293,7 +301,7 @@ def test_post_local_model_not_served_warns(cfg):
 
 def test_post_local_model_live_no_warning(cfg):
     _add_local_base_url(cfg)
-    with patch("ui.server._local_models.probe_openai_models", return_value=["mystery"]):
+    with patch("ui.server._local_models.probe_local_server", return_value=("live", ["mystery"])):
         r = _post(cfg, {"raw_id": "CORE-1", "role": "planner", "model": UNDECLARED})
     assert r.status_code == 200
     assert "warning" not in r.json()
@@ -301,7 +309,7 @@ def test_post_local_model_live_no_warning(cfg):
 
 def test_post_cloud_model_skips_the_probe(cfg):
     with patch(
-        "ui.server._local_models.probe_openai_models",
+        "ui.server._local_models.probe_local_server",
         side_effect=AssertionError("probed a cloud model"),
     ):
         r = _post(cfg, {"raw_id": "CORE-1", "role": "planner", "model": MULTIMODAL})

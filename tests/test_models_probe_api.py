@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from fastapi.testclient import TestClient
 
 from ui.server import app
@@ -62,7 +63,7 @@ def test_cloud_model_not_probeable(tmp_path):
 
 
 def test_local_live_and_serving(tmp_path):
-    with patch("ui.server._local_models.probe_openai_models", return_value=["llama3:8b"]):
+    with patch("ui.server._local_models.probe_local_server", return_value=("live", ["llama3:8b"])):
         r = _get(_cfg(tmp_path), LOCAL)
     data = r.json()
     assert data["state"] == "live"
@@ -72,18 +73,19 @@ def test_local_live_and_serving(tmp_path):
 
 
 def test_local_live_but_model_not_served(tmp_path):
-    with patch("ui.server._local_models.probe_openai_models", return_value=["other"]):
+    with patch("ui.server._local_models.probe_local_server", return_value=("live", ["other"])):
         r = _get(_cfg(tmp_path), LOCAL)
     data = r.json()
     assert data["state"] == "live"
     assert data["serves_model"] is False
 
 
-def test_local_unreachable(tmp_path):
-    with patch("ui.server._local_models.probe_openai_models", return_value=None):
+@pytest.mark.parametrize("state", ["unreachable", "key_rejected"])
+def test_local_not_live(tmp_path, state):
+    with patch("ui.server._local_models.probe_local_server", return_value=(state, [])):
         r = _get(_cfg(tmp_path), LOCAL)
     data = r.json()
-    assert data["state"] == "unreachable"
+    assert data["state"] == state
     assert data["base_url"]
 
 

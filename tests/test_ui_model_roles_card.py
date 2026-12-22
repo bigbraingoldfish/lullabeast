@@ -301,6 +301,13 @@ class TestLocalModelRefresh:
         ):
             assert f'data-testid="{testid}"' in seg
 
+    def test_a_rejected_key_is_not_called_unreachable(self):
+        assert 'plan.state === "key_rejected"' in _card_segment()
+        html = _html()
+        status = html[html.index("function ModelProbeStatus"):][:1200]
+        assert 'probe.state === "key_rejected"' in status
+        assert "needs a valid key" in status
+
     def test_apply_reuses_the_restart_poll(self):
         seg = _card_segment()
         body = seg[seg.index("const applyLocalRefresh"):]

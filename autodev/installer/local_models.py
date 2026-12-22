@@ -115,10 +115,12 @@ def normalize_local_base_url(url: str) -> str:
     return value
 
 
-def _request_json(url: str, timeout: float, payload: dict = None, api_key: str | None = None):
-    """Bounded GET (or POST when ``payload`` is given) returning parsed JSON or None.
+def _request(url: str, timeout: float, payload: dict = None, api_key: str | None = None) -> tuple:
+    """Bounded GET (or POST when ``payload`` is given): ``(HTTP status, parsed JSON)``.
 
-    ``api_key`` goes out as a Bearer token, for servers behind an auth proxy.
+    The status is None when nothing answered; the JSON is None on an error
+    status or a body that isn't JSON. ``api_key`` goes out as a Bearer token,
+    for servers behind an auth proxy.
     """
     body = None
     headers = {"Accept": "application/json"}
@@ -133,34 +135,41 @@ def _request_json(url: str, timeout: float, payload: dict = None, api_key: str |
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             raw = resp.read(1024 * 1024)
+    except urllib.error.HTTPError as exc:
+        exc.close()
+        return exc.code, None
     except (urllib.error.URLError, OSError, ValueError):
-        return None
+        return None, None
     try:
-        return json.loads(raw.decode("utf-8", errors="replace"))
+        return 200, json.loads(raw.decode("utf-8", errors="replace"))
     except ValueError:
-        return None
+        return 200, None
 
 
-def probe_openai_models(base_url: str, timeout: float = DEFAULT_PROBE_TIMEOUT, api_key: str | None = None):
-    """Return the model-id list from ``GET <base_url>/models``, or ``None``.
+def _request_json(url: str, timeout: float, payload: dict = None, api_key: str | None = None):
+    """The parsed JSON of :func:`_request`, or None."""
+    return _request(url, timeout, payload, api_key)[1]
+
+
+def probe_local_server(base_url: str, timeout: float = DEFAULT_PROBE_TIMEOUT, api_key: str | None = None) -> tuple:
+    """Ask ``GET <base_url>/models`` what the server serves: ``(state, model ids)``.
 
     ``base_url`` must already end in ``/v1`` (use
-    :func:`normalize_local_base_url`). ``None`` means "not a usable
-    OpenAI-compatible server": no answer, non-JSON, or a JSON shape without the
-    ``data`` model list. Never raises; an answering server with zero models
-    returns ``[]`` (usable, nothing loaded yet).
+    :func:`normalize_local_base_url`). States: ``live`` (no ids when nothing is
+    loaded yet), ``key_rejected`` (HTTP 401 or 403) and ``unreachable`` (no
+    answer, or not an OpenAI-compatible model list). Never raises.
     """
-    payload = _request_json(base_url.rstrip("/") + "/models", timeout, api_key=api_key)
-    if not isinstance(payload, dict):
-        return None
-    data = payload.get("data")
+    status, payload = _request(base_url.rstrip("/") + "/models", timeout, api_key=api_key)
+    if status in (401, 403):
+        return "key_rejected", []
+    data = payload.get("data") if isinstance(payload, dict) else None
     if not isinstance(data, list):
-        return None
+        return "unreachable", []
     models = []
     for item in data:
         if isinstance(item, dict) and isinstance(item.get("id"), str) and item["id"].strip():
             models.append(item["id"].strip())
-    return models
+    return "live", models
 
 
 def discover_local_servers(
@@ -177,8 +186,8 @@ def discover_local_servers(
     for port, name in KNOWN_LOCAL_SERVERS:
         origin = f"http://{host}:{port}"
         base = origin + "/v1"
-        models = probe_openai_models(base, timeout=timeout)
-        if models is None:
+        state, models = probe_local_server(base, timeout=timeout)
+        if state != "live":
             continue
         found.append({"name": name, "url": origin, "base_url": base, "models": models})
     return found

@@ -421,10 +421,11 @@ if url:
         print(f"[lullabeast] LOCAL_MODEL_URL is malformed ({exc}); skipping local-model wiring")
     else:
         current = _load_config()
-        probed = local_models.probe_openai_models(base, api_key=api_key)
-        if probed is None:
-            print(f"[lullabeast] {base} did not answer; keeping the registered local models")
-        models = local_models.model_ids_or_prior(current, probed)
+        state, probed = local_models.probe_local_server(base, api_key=api_key)
+        if state != "live":
+            why = "needs a valid LOCAL_MODEL_API_KEY" if state == "key_rejected" else "did not answer"
+            print(f"[lullabeast] {base} {why}; keeping the registered local models")
+        models = local_models.model_ids_or_prior(current, probed if state == "live" else None)
         metadata = local_models.probe_model_metadata(base, models, api_key=api_key) if probed else {}
         entry = local_models.build_local_provider_entry(base, models, metadata)
         merged = local_models.merge_local_provider(current, entry, api_key=api_key)
