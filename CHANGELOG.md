@@ -4,7 +4,7 @@ This project follows [Semantic Versioning](https://semver.org/). Format follows 
 
 > **Pre-1.0 development history.** Lullabeast was built across many TDD phases, each recorded in detail. The full, verbose engineering log — every fix, refactor, and decision, with internal phase tags (`P1 Stage *`, `T6.*`) and incident IDs — lives in **[`docs/archive/CHANGELOG-full.md`](docs/archive/CHANGELOG-full.md)**. That archive remains the system-of-record for the pre-release period. From `0.1.0` onward, this file carries concise, user-facing release notes.
 
-## [1.3.0] - 2026-12-21
+## [1.3.0] - 2026-12-22
 
 The model-picker release. DeepSeek V4.1 Flash 1214 leads the defaults, Mistral 5 joins the picker, which now splits OpenRouter from Local and groups models by family, local servers can be refreshed from Settings and reached behind an auth proxy, and the README leads with Simple PII.
 
@@ -23,6 +23,7 @@ The model-picker release. DeepSeek V4.1 Flash 1214 leads the defaults, Mistral 5
 - **A project queued more than once no longer shows as several running builds.** Launching it marked every one of its rows as running and closed only one, and the leftovers kept auto mode from starting anything else. Leftover rows now close as completed.
 - **A phase you reset keeps its cost.** The reset dropped what the phase had already spent, so the project's total read too low.
 - **A local server that turns down your key is no longer called unreachable.** The model pickers, the refresh and the boot log say it needs a valid key, and where to set one.
+- **`node_modules` stays out of your project's commits.** A build that installed npm packages committed all of them with the phase. Every build now ignores the folder. If a project already committed it, run `git rm -r --cached node_modules` there and commit.
 - **A model that takes OpenClaw's security notice at its word no longer refuses its phase.** OpenClaw labels every webhook message untrusted, and Mistral 5 Nano turned down coding tasks over it. The planner, executor and reviewer now know their starting message comes from the orchestrator.
 
 ### Security

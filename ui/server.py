@@ -10757,7 +10757,8 @@ def _run_preflight_checks(repo_path: str, config: dict | None = None) -> list:
     if not os.path.exists(gitignore_path):
         try:
             body = (
-                _PIPELINE_GITIGNORE_HEADER + "\n"
+                "node_modules/\n\n"
+                + _PIPELINE_GITIGNORE_HEADER + "\n"
                 + "\n".join(_PIPELINE_GITIGNORE_ENTRIES)
                 + "\n"
             )
@@ -12966,7 +12967,7 @@ def _run_init_project(
                         f.write("\n" + _PIPELINE_GITIGNORE_HEADER + "\n" + "\n".join(missing) + "\n")
             else:
                 gitignore_content = (
-                    "__pycache__/\n*.pyc\n.pytest_cache/\n*.egg-info/\ndist/\nbuild/\n.venv/\n.ruff_cache/\n\n"
+                    "node_modules/\n__pycache__/\n*.pyc\n.pytest_cache/\n*.egg-info/\ndist/\nbuild/\n.venv/\n.ruff_cache/\n\n"
                     + _PIPELINE_GITIGNORE_HEADER + "\n"
                     + "\n".join(_PIPELINE_GITIGNORE_ENTRIES) + "\n"
                 )

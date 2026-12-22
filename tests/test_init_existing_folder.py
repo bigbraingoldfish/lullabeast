@@ -63,6 +63,14 @@ def _folder(tmp_path: Path) -> Path:
     return folder
 
 
+def _folder_with_packages(tmp_path: Path) -> Path:
+    folder = _folder(tmp_path)
+    package = folder / "node_modules" / "left-pad"
+    package.mkdir(parents=True)
+    (package / "index.js").write_text("module.exports = 1\n")
+    return folder
+
+
 def _launch(folder: Path, roadmap: str = VALID_ROADMAP_SEED) -> dict:
     with patch("ui.server._atomic_symlink_swap"):
         return _run_init_project(str(folder), roadmap,
@@ -78,6 +86,13 @@ class TestLaunchModeA:
         assert "app.py" in tracked and ".env" not in tracked
         assert ".env" in _gitignore_lines(folder)
         assert (folder / ".env").read_text() == "API_KEY=not-for-git\n"
+
+    def test_installed_packages_stay_out_of_the_first_commit(self, tmp_path):
+        folder = _folder_with_packages(tmp_path)
+        result = _launch(folder)
+        assert result["ok"] is True, result
+        tracked = _tracked(folder)
+        assert "app.py" in tracked and not any(f.startswith("node_modules/") for f in tracked)
 
     def test_an_existing_gitignore_is_kept_and_extended(self, tmp_path):
         folder = _folder(tmp_path)
@@ -156,3 +171,9 @@ class TestPreflightAutoInit:
         tracked = _tracked(folder)
         assert "app.py" in tracked and ".env" not in tracked
         assert ".env" in _gitignore_lines(folder)
+
+    def test_installed_packages_stay_out_of_the_first_commit(self, tmp_path):
+        folder = _folder_with_packages(tmp_path)
+        _run_preflight_checks(str(folder), config=self._config(folder))
+        tracked = _tracked(folder)
+        assert "app.py" in tracked and not any(f.startswith("node_modules/") for f in tracked)

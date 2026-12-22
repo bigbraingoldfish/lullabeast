@@ -2,7 +2,7 @@
 
 Init gate (see ./README.md): signals via **EXIT CODE** — ``0`` = all preconditions pass,
 ``1`` = a failed precondition (missing pipeline-project symlink / roadmap / agent workspace
-docs / ``.gitignore``). Self-heals missing pipeline-metadata ``.gitignore`` entries.
+docs / ``.gitignore``). Self-heals missing pipeline-metadata, package and tool-cache ``.gitignore`` entries.
 Deterministic — no LLM, network, or clock.
 """
 import os
@@ -83,7 +83,8 @@ def check_repo_init():
         "current_phase.json",
         "failure_context.json",
     ]
-    required_python_tool_gitignore = [
+    required_tool_gitignore = [
+        "node_modules/",
         "__pycache__/",
         "*.py[cod]",
         ".pytest_cache/",
@@ -93,7 +94,7 @@ def check_repo_init():
         gitignore_content = f.read()
     existing_lines = set(line.strip() for line in gitignore_content.splitlines())
     missing_pipeline = [e for e in required_pipeline_gitignore if e not in existing_lines]
-    missing_toolcache = [e for e in required_python_tool_gitignore if e not in existing_lines]
+    missing_tool = [e for e in required_tool_gitignore if e not in existing_lines]
     if missing_pipeline:
         header = "\n# Pipeline metadata — orchestrator-managed per-turn state, never committed\n"
         append_block = header + "\n".join(missing_pipeline) + "\n"
@@ -101,12 +102,12 @@ def check_repo_init():
             f.write(append_block)
         for entry in missing_pipeline:
             print(f"[WARN] repo_init_check: injected missing .gitignore entry: {entry}")
-    if missing_toolcache:
-        header2 = "\n# Python bytecode and tool caches — never committed\n"
-        append_block2 = header2 + "\n".join(missing_toolcache) + "\n"
+    if missing_tool:
+        header2 = "\n# Installed packages and tool caches — never committed\n"
+        append_block2 = header2 + "\n".join(missing_tool) + "\n"
         with open(gitignore_path, "a") as f:
             f.write(append_block2)
-        for entry in missing_toolcache:
+        for entry in missing_tool:
             print(f"[WARN] repo_init_check: injected missing .gitignore entry: {entry}")
 
     print("[INFO] Repo initialization check passed.")

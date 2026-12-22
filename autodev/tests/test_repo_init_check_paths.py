@@ -104,6 +104,33 @@ def test_repo_init_check_custom_root_fails_without_workspace(tmp_path):
     assert str(oc_root) in out
 
 
+@pytest.mark.skipif(not GATE_SCRIPT.is_file(), reason="gate script missing")
+def test_repo_init_check_keeps_installed_packages_out_of_commits(tmp_path):
+    """Phase commits run ``git add .``, so the check adds the rule, once."""
+    project = tmp_path / "pipeline_repo"
+    project.mkdir()
+    (project / "roadmap.md").write_text("# Roadmap\n")
+    (project / ".gitignore").write_text("*.done\n")
+    package = project / "node_modules" / "left-pad"
+    package.mkdir(parents=True)
+    (package / "index.js").write_text("module.exports = 1\n")
+
+    oc_root = tmp_path / "docker_dot_openclaw"
+    _seed_minimal_openclaw_layout(oc_root, project)
+    env = {**os.environ, "OPENCLAW_ROOT": str(oc_root), "AUTODEV_PIPELINE_ROOT": str(oc_root)}
+    for _ in range(2):
+        subprocess.run([sys.executable, str(GATE_SCRIPT)], check=True, capture_output=True, env=env)
+
+    def git(*args):
+        return subprocess.run(["git", "-C", str(project), *args], check=True,
+                              capture_output=True, text=True).stdout
+
+    git("init")
+    git("add", ".")
+    assert git("ls-files").split() == [".gitignore", "roadmap.md"]
+    assert (project / ".gitignore").read_text().count("node_modules/") == 1
+
+
 def _seed_agent_workspaces_only(oc_root: Path) -> None:
     oc_root.mkdir(parents=True, exist_ok=True)
     for agent in ("planner", "executor", "reviewer", "escalation"):
