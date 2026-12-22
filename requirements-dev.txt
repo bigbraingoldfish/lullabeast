@@ -4,7 +4,7 @@
 -r requirements.txt
 
 # Test runner, plus the HTTP client that fastapi.testclient.TestClient requires.
-pytest==9.0.2
+pytest==9.0.3
 httpx==0.28.1
 
 # Browser E2E tests (tests/test_browser_path_selector.py) drive a real Chromium via

@@ -25,6 +25,9 @@ The model-picker release. DeepSeek V4.1 Flash 1214 leads the defaults, Mistral 5
 - **A local server that turns down your key is no longer called unreachable.** The model pickers, the refresh and the boot log say it needs a valid key, and where to set one.
 - **A model that takes OpenClaw's security notice at its word no longer refuses its phase.** OpenClaw labels every webhook message untrusted, and Mistral 5 Nano turned down coding tasks over it. The planner, executor and reviewer now know their starting message comes from the orchestrator.
 
+### Security
+- **aiohttp, python-multipart and pytest are updated**, which clears all 37 published advisories against the pinned versions.
+
 ## [1.2.0] - 2026-11-09
 
 The model-refresh and hardening release. DeepSeek V4.1 Flash leads the new defaults, the build loop is fixed against what live runs on them exposed, first boot is quiet, launching on an existing folder is safe, and completion reports work from your own computer.

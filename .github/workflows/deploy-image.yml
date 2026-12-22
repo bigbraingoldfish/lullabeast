@@ -195,7 +195,7 @@ jobs:
       - name: Hermetic doctor test suite inside the image
         run: |
           docker run --rm --entrypoint bash lullabeast:ci -c '
-            pip install -q pytest==9.0.2 httpx==0.28.1 &&
+            pip install -q pytest==9.0.3 httpx==0.28.1 &&
             cd /app &&
             python -m pytest tests/test_doctor_checks.py tests/test_doctor_endpoint.py tests/test_openclaw_template.py -q -p no:cacheprovider
           '
