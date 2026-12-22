@@ -31,5 +31,5 @@ The walkthrough lives in the main README under "Your first run". A CI test
 or preflight requirements ever tighten, the sample breaks CI instead of breaking new
 users.
 
-Related imagery lives under [`docs/assets/`](../docs/assets): demo run GIFs in
+Related imagery lives under [`docs/assets/`](../docs/assets): demo loops in
 `docs/assets/demos/`, UI screenshots in `docs/assets/screenshots/`.

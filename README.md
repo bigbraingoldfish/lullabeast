@@ -17,7 +17,7 @@
 
 Lullabeast is an open-source, autonomous development pipeline built to get real, tested apps from local and cheap open-weight models such as Qwen, DeepSeek, Kimi, MiniMax, and GLM. Describe what you want to build in plain English, and your team of agents (planner, executor, reviewer) implements it phase by phase against a real git repository, with deterministic gate scripts checking every step, cost and token tracking per phase and per agent as it runs (when your models report usage), and an escalation path back to you when the agents get stuck.
 
-**See what it builds:** [Simple PII](https://github.com/bigbraingoldfish/simple-pii), a privacy tool you can [try in your browser](https://bigbraingoldfish.github.io/simple-pii/). Lullabeast wrote all of its code and tests, running DeepSeek V4.1 Flash: 83 phases, 432 tests and $12.98 in model costs, with [every round documented](https://github.com/bigbraingoldfish/simple-pii/blob/main/docs/BUILD-HISTORY.md).
+**See what it builds:** [Simple PII](https://github.com/bigbraingoldfish/simple-pii), a data privacy tool you can [try in your browser](https://bigbraingoldfish.github.io/simple-pii/). Lullabeast wrote all of its code and tests, running DeepSeek V4.1 Flash: 83 phases, 432 tests and $12.98 in model costs, with [every round documented](https://github.com/bigbraingoldfish/simple-pii/blob/main/docs/BUILD-HISTORY.md). [Six more builds](#more-builds) are below.
 
 Lullabeast runs on [OpenClaw](https://docs.openclaw.ai/) and requires it: Lullabeast is the pipeline and dashboard, while the agents themselves run inside OpenClaw's runtime environment. The Docker image bundles a pinned, pre-configured OpenClaw, so the install path below needs nothing but Docker and an API key.
 
@@ -60,33 +60,47 @@ One orchestrator runs this loop and owns git: it commits and merges each phase t
 
 One offline web page that finds personal details in a file, swaps them for placeholders before the file goes to an AI, and puts the real values back in the AI's answer. It's the first project Lullabeast took from idea to open-source release: one build, then eight rounds, each scoped from an audit or review of the round before. Of its 83 phases, 69% passed on the first try and one escalated, in 37 hours of active build time.
 
-[Try it](https://bigbraingoldfish.github.io/simple-pii/) · [Repository](https://github.com/bigbraingoldfish/simple-pii) · [How it was built](https://github.com/bigbraingoldfish/simple-pii/blob/main/docs/BUILD-HISTORY.md): what started each round, what it built, and what it cost.
+[Try it](https://bigbraingoldfish.github.io/simple-pii/) · [Repository](https://github.com/bigbraingoldfish/simple-pii) · [How it was built, round by round](https://github.com/bigbraingoldfish/simple-pii/blob/main/docs/BUILD-HISTORY.md)
 
-**Measured as it improves.** Across nearly 800 logged phases from May to December 2026, escalations fell from 61 per 100 phases to about 4, and billed model cost per phase from $1.50 to about 15 cents, as the gates hardened and open-weight models got cheaper (from the pipeline's own metrics and OpenRouter's bills).
+### More builds
 
-### Earlier demos
+These six come from my benchmark suite, and DeepSeek V4.1 Flash wrote all of them. Each finished app was then scored by acceptance tests the agents never saw: **208 of 217 passed**. Under each: phases, active build time, billed model cost, and hidden tests passed.
 
-Built end to end on local Qwen, or on GLM and Kimi through OpenRouter, with no closed frontier model anywhere in the loop. Each links the exact PRD and phased roadmap that drove its build.
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/assets/demos/seabeast.webp" alt="SeaBeast III: a loaded container ship riding a rough sea at golden hour"><br>
+<b>SeaBeast III</b>: a container ship in open sea, its waves, motion, foam and spray computed live in the browser.<br><sub>19 phases · about 34 h · about $10 · 35/42 tests</sub></td>
+<td width="50%" valign="top"><img src="docs/assets/demos/sandbeast.webp" alt="SandBeast II: a pixel volcano pouring lava into a lake beside a cabin, with the palette of elements on the left"><br>
+<b>SandBeast II</b>: a falling-sand lab with 26 elements, 54 reactions and a recipe book to fill in.<br><sub>10 phases · 2.9 h · $0.58 · 55/55 tests</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/assets/demos/flowbeast.webp" alt="FlowBeast: an eleven-step order workflow lighting up green as its run is replayed"><br>
+<b>FlowBeast</b>: a workflow builder with nine node types, versioned saves and step-by-step run replay.<br><sub>16 phases · 6.5 h · $2.42 · 28/29 tests</sub></td>
+<td width="50%" valign="top"><img src="docs/assets/demos/runbeast.webp" alt="RunBeast: a playhead crossing a timeline of planner, executor and reviewer turns, with the active agent highlighted below"><br>
+<b>RunBeast</b>: replays real Lullabeast runs, showing who was working, what a gate stopped and what each phase cost.<br><sub>11 phases · 2.5 h · $0.63 · 26/26 tests</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/assets/demos/deskbeast.webp" alt="DeskBeast II: a support queue sorted by SLA, with breached tickets in red and tickets at risk in amber"><br>
+<b>DeskBeast II</b>: a service desk living through a simulated day, with SLA countdowns and rules you can edit.<br><sub>15 phases · 4.0 h · $0.91 · 29/29 tests</sub></td>
+<td width="50%" valign="top"><img src="docs/assets/demos/foliobeast.webp" alt="FolioBeast: a portfolio overview with value, returns, an allocation donut and a chart against the benchmark"><br>
+<b>FolioBeast</b>: portfolio reporting, with returns against a benchmark and a printable client report.<br><sub>13 phases · 3.4 h · $0.68 · 35/36 tests</sub></td>
+</tr>
+</table>
 
-| SVG Pictionary | GridBeast | 2048 |
-| :---: | :---: | :---: |
-| <img src="docs/assets/demos/pictionary.webp" alt="SVG Pictionary, a round-based draw-and-guess game with AI players and a human" width="280"> | <img src="docs/assets/demos/gridbeast.png" alt="GridBeast, a mini spreadsheet" width="280"> | <img src="docs/assets/demos/2048.gif" alt="2048" width="280"> |
+SeaBeast III was the hard one: it escalated five times and still misses seven hidden tests. The other five never escalated.
 
-| Regex Tester | Conway (classic) | Conway (conquest) |
-| :---: | :---: | :---: |
-| <img src="docs/assets/demos/regex.png" alt="Regex Tester" width="280"> | <img src="docs/assets/demos/conway-classic.webp" alt="Conway classic mode" width="280"> | <img src="docs/assets/demos/conway-conquest.webp" alt="Conway conquest mode" width="280"> |
+### Local and earlier builds
 
-| Project | PRD | Roadmap | What it is |
-|---|---|---|---|
-| SVG Pictionary | [PRD](examples/svgbeast/PRD.md) | [Roadmap](examples/svgbeast/roadmap.md) | Draw-and-guess against several AI players: multi-screen, persistent state, live simultaneous LLM API calls |
-| GridBeast | [PRD](examples/gridbeast/PRD.md) | [Roadmap](examples/gridbeast/roadmap.md) | Mini spreadsheet; formula engine with precedence, ranges, cycle detection |
-| Regex Tester | [PRD](examples/regex/PRD.md) | [Roadmap](examples/regex/roadmap.md) | Live matcher; inline flags, in-place highlighting, light/dark |
-| 2048 | [PRD](examples/2048-api/PRD.md) | [Roadmap](examples/2048-api/roadmap.md) | Tile-merge game; correct merge semantics, score/best, spawn-on-move |
-| MultiLife (Conway) | [PRD](examples/game-of-life/PRD.md) | [Roadmap](examples/game-of-life/roadmap.md) | Two rule systems (classic + conquest) over one grid engine |
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/assets/demos/multilife.webp" alt="MultiLife: four colored teams of Game of Life cells fighting for territory"><br>
+<b>MultiLife</b>: Conway's Game of Life as a war between teams. A local Qwen 3.6 27B built it in 3.5 hours, and all 11 phases passed on the first try. <a href="https://lullabeast.ai/living-proof">Play it</a> beside the same spec built on cloud models.</td>
+<td width="50%" valign="top"><img src="docs/assets/demos/pictionary.webp" alt="SVG Pictionary: a model drawing a rainbow in live SVG while other models and a human guess"><br>
+<b>SVG Pictionary</b>: one model draws in live SVG while the others, and you, race to guess, with several LLM calls running at once. Built on GLM 5.2 and Kimi K2.7 Code.</td>
+</tr>
+</table>
 
-*I added GridBeast's self-test panel in a follow-up pass, after checking its formulas by hand.*
-
-**Play it live.** *MultiLife (Conway)* was built twice: once locally with Qwen and again on cloud open-weight models. Both finished builds are **[embedded and playable side by side](https://lullabeast.ai/living-proof)**, with [their runtime, tokens, and cost](https://lullabeast.ai/#a-build).
+[`examples/`](examples/) has the exact PRD and roadmap behind both, plus [GridBeast](examples/gridbeast/PRD.md) and [Regex Tester](examples/regex/PRD.md), also built locally, and [2048](examples/2048-api/PRD.md).
 
 ---
 
