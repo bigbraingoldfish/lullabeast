@@ -21,6 +21,7 @@ The model-picker release. DeepSeek V4.1 Flash 1214 leads the defaults, Mistral 5
 
 ### Fixed
 - **A project queued more than once no longer shows as several running builds.** Launching it marked every one of its rows as running and closed only one, and the leftovers kept auto mode from starting anything else. Leftover rows now close as completed.
+- **A phase you reset keeps its cost.** The reset dropped what the phase had already spent, so the project's total read too low.
 - **A model that takes OpenClaw's security notice at its word no longer refuses its phase.** OpenClaw labels every webhook message untrusted, and Mistral 5 Nano turned down coding tasks over it. The planner, executor and reviewer now know their starting message comes from the orchestrator.
 
 ## [1.2.0] - 2026-11-09

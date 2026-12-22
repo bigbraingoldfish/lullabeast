@@ -1242,6 +1242,12 @@ def _sum_session_tokens(jsonl_path) -> dict:
 # Never re-summed (there is no file behind it), never shrunk.
 _TOKENS_LEGACY_SESSION_KEY = "__pre_keyed_acc__"
 
+# What a phase has spent so far; an operator reset keeps these.
+_PHASE_SPEND_KEYS = (
+    *(f"{role}_tokens_{kind}" for role in ("planner", "executor", "reviewer") for kind in ("sessions", "acc")),
+    "token_capture_degraded",
+)
+
 
 def _lean_token_sums(sums: dict) -> dict:
     """A session's token sums without its per-call ``cost_pending`` map.
@@ -4668,8 +4674,8 @@ class Orchestrator:
         A pre-keyed ``{role}_tokens_acc`` found without a sessions map (a
         phase in flight across the deploy of this change) is frozen into the
         map under ``_TOKENS_LEGACY_SESSION_KEY`` so its contribution survives.
-        Both keys are dropped by ``reset_phase``'s fresh phase_state dict, so
-        the totals stay per-phase and zero on genuine phase advance.
+        Both keys survive ``reset_phase``, so the totals cover everything the
+        phase spent, and zero on genuine phase advance.
 
         Degraded-capture signal (observability integrity finding 1): an
         attempt whose session JSONL is missing — or whose session path never
@@ -5259,7 +5265,8 @@ class Orchestrator:
           2. git checkout main (base branch)
           3. git branch -D phase/N (delete — recreated when planner re-runs)
           4. Clear all 6 output pairs + phase_state.json from workspace
-          5. Re-initialize phase_state.json: agent counters → 0, escalation_resets PRESERVED
+          5. Re-initialize phase_state.json: agent counters → 0, escalation_resets and the
+             phase's token/cost totals PRESERVED
           6. Set pipeline_state: current_agent=planner, RUNNING
 
         IMPORTANT: escalation_resets is NOT zeroed here. It is only zeroed when the roadmap
@@ -5289,6 +5296,7 @@ class Orchestrator:
         preserved_nuclear_resets = current_phase_state.get("nuclear_resets", 0)
         preserved_reset_log = current_phase_state.get("reset_log", [])
         preserved_last_phase_outcome = current_phase_state.get("last_phase_outcome")
+        preserved_spend = {k: current_phase_state[k] for k in _PHASE_SPEND_KEYS if k in current_phase_state}
 
         try:
             configured_base_branch = self.openclaw_config.get("pipeline", {}).get("base_branch", "").strip()
@@ -5363,6 +5371,7 @@ class Orchestrator:
             # A normal operator RESET_PHASE carries forward whatever was there; the next
             # terminal event overwrites it.
             "last_phase_outcome": preserved_last_phase_outcome,
+            **preserved_spend,
         }
         self.write_phase_state_atomic(new_phase_state)
 

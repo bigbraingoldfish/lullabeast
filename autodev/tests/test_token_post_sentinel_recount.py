@@ -331,3 +331,31 @@ class TestMetricsRowRecount:
         row = self._read_row(artifacts, "CORE-1")
         assert row["executor_tokens"]["total_tokens"] == 350
         assert abs(row["executor_tokens"]["cost_total"] - 0.0035) < 1e-9
+
+
+# ---------------------------------------------------------------------------
+# An operator reset restarts the phase, not its bill.
+# ---------------------------------------------------------------------------
+
+class TestResetKeepsSpend:
+
+    @pytest.mark.parametrize("reset", ["reset_phase", "nuclear_reset_phase"])
+    def test_row_covers_spend_from_before_the_reset(self, orch, tmp_path, monkeypatch, reset):
+        inst, orch_mod, _ = orch
+        monkeypatch.setattr(orch_mod.subprocess, "run", MagicMock(return_value=MagicMock(returncode=0, stdout="", stderr="")))
+        before, after = tmp_path / "executor-attempt-1.jsonl", tmp_path / "executor-attempt-1-e1.jsonl"
+        _write_session(before, _openclaw_row(inp=100, total=100, cost=1.25))
+        _write_session(after, _openclaw_row(inp=40, total=40, cost=0.5))
+
+        inst._accumulate_role_tokens("executor", str(before))
+        inst._accumulate_role_tokens("planner", None)
+        getattr(inst, reset)()
+        assert inst.read_phase_state()["executor_retries"] == 0
+        inst._accumulate_role_tokens("executor", str(after))
+        inst._write_canonical_metrics_row()
+
+        rows = list((tmp_path / "metrics_history").glob("*.jsonl"))
+        row = json.loads(rows[0].read_text().splitlines()[-1])
+        assert row["executor_tokens"]["total_tokens"] == 140
+        assert row["executor_tokens"]["cost_total"] == pytest.approx(1.75)
+        assert row["token_capture_degraded"] is True
