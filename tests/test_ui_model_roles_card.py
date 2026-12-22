@@ -10,6 +10,9 @@ Backend behavior is covered in test_models_roles_api.py; these tests pin the
 UI wiring and copy.
 """
 
+import json
+import re
+
 
 def _html():
     with open("ui/index.html", "r", encoding="utf-8") as f:
@@ -325,6 +328,17 @@ class TestPickerSourcesAndFamilies:
         ):
             assert f'{vendor}: "{label}"' in html
         assert "function modelFamily(entry)" in html
+
+    def test_every_shipped_family_is_named_and_ranked(self):
+        html = _html()
+        labels = html[html.index("const MODEL_FAMILY_LABELS"):].split("};", 1)[0]
+        order = html[html.index("const MODEL_FAMILY_ORDER"):].split(";", 1)[0]
+        with open("deploy/openclaw.template.json", "r", encoding="utf-8") as f:
+            models = json.load(f)["models"]["providers"]["openrouter"]["models"]
+        shipped = {m["id"].split("/", 1)[0] for m in models}
+        for vendor in sorted(shipped):
+            assert re.search(rf'"?{re.escape(vendor)}"?: "', labels), f"{vendor} has no family name"
+            assert f'"{vendor}"' in order, f"{vendor} is not in the family order"
 
     def test_newest_version_first(self):
         html = _html()

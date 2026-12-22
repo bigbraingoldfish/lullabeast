@@ -15,7 +15,7 @@
 
 </div>
 
-Lullabeast is an open-source pipeline, built by one person, that gets real, tested apps out of local and cheap open-weight models such as DeepSeek, Qwen, Kimi, MiniMax and GLM. Describe what you want in plain English, and a team of agents (planner, executor, reviewer) builds it phase by phase in a real git repository. Plain-Python gates check every step, time and cost are logged for every phase, and when the agents get stuck they stop and ask you.
+Lullabeast is an open-source pipeline, built by one person, that gets real, tested apps out of local and cheap open-weight models such as DeepSeek, Qwen, Kimi, MiniMax, GLM and Mistral. Describe what you want in plain English, and a team of agents (planner, executor, reviewer) builds it phase by phase in a real git repository. Plain-Python gates check every step, time and cost are logged for every phase, and when the agents get stuck they stop and ask you.
 
 **See what it builds:** [Simple PII](https://github.com/bigbraingoldfish/simple-pii), a data privacy tool you can [try in your browser](https://bigbraingoldfish.github.io/simple-pii/). Lullabeast wrote all of its code and tests, running DeepSeek V4.1 Flash: 83 phases, 432 tests and $12.98 in model costs, with [every round documented](https://github.com/bigbraingoldfish/simple-pii/blob/main/docs/BUILD-HISTORY.md). [Six more builds](#more-builds) are below.
 
@@ -108,7 +108,7 @@ Lullabeast is model-agnostic. OpenClaw owns all model configuration, so you choo
 
 | Mode | What runs the agents | Trade-off |
 |---|---|---|
-| **Budget cloud** (best results so far) | Open-weight multi-modal models via your OpenRouter key (e.g. DeepSeek, MiniMax, GLM, Kimi, Qwen) | Cheap per token; your key, your provider |
+| **Budget cloud** (best results so far) | Open-weight multi-modal models via your OpenRouter key (e.g. DeepSeek, MiniMax, GLM, Kimi, Qwen, Mistral) | Cheap per token; your key, your provider |
 | **Fully local** | Validated on a single RTX 4090 (48GB, modded) with `unsloth/Qwen3.6-27B-MTP-GGUF` & `llamacpp/Qwen3.6-27B` (both q8_0); [wiring guide](deploy/README.md#local-models-on-the-host) | No cloud in the loop; front-end (UI) phases are the weak spot, with the most failures and retries |
 | **Hybrid** | Local for **escalation + executor** (where most of the work, and the cost savings, happen), cloud for **planner and/or reviewer** (cheap to build a strong foundation and review thoroughly) | Often the best cost/quality balance; still being tuned |
 

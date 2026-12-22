@@ -6,7 +6,7 @@ This project follows [Semantic Versioning](https://semver.org/). Format follows 
 
 ## [1.3.0] - 2026-12-21
 
-The model-picker release. DeepSeek V4.1 Flash 1214 leads the defaults, the picker splits OpenRouter from Local and groups models by family, local servers can be refreshed from Settings and reached behind an auth proxy, and the README leads with Simple PII.
+The model-picker release. DeepSeek V4.1 Flash 1214 leads the defaults, Mistral 5 joins the picker, which now splits OpenRouter from Local and groups models by family, local servers can be refreshed from Settings and reached behind an auth proxy, and the README leads with Simple PII.
 
 ### Added
 - **Refresh a local server's models from Settings.** Models you load or remove on your local server after setup reach the pickers from Settings → Model roles, without restarting the container, including a server you added in OpenClaw yourself. It won't drop a model an agent is still assigned to.
@@ -14,8 +14,8 @@ The model-picker release. DeepSeek V4.1 Flash 1214 leads the defaults, the picke
 - **[docs/zoom](docs/zoom/README.md) explains Lullabeast level by level**, from the one-line pitch down to the rules each gate enforces, with every claim tied to the code it describes.
 
 ### Changed
-- **The model picker splits OpenRouter from Local and groups cloud models by family.** DeepSeek, MiniMax, GLM, Qwen, Kimi and any others collapse under their own headers, newest version first, with the current pick's family open. Search still spans every model.
-- **The OpenRouter picker keeps each family's latest two versions.** It adds DeepSeek V4.1 Flash 1214, MiniMax M4, GLM 5.4 and Qwen4 35B A3B beside the models it already shipped, each with its OpenRouter price, context window and image support.
+- **The model picker splits OpenRouter from Local and groups cloud models by family.** DeepSeek, MiniMax, GLM, Qwen, Kimi, Mistral and any others collapse under their own headers, newest version first, with the current pick's family open. Search still spans every model.
+- **The OpenRouter picker keeps each family's latest two versions, and Mistral joins it.** It adds DeepSeek V4.1 Flash 1214, MiniMax M4, GLM 5.4, Qwen4 35B A3B, Mistral 5 Flash and Mistral 5 Nano beside the models it already shipped, each with its price, context window and image support. DeepSeek V4 Pro now shows DeepSeek's own price, $0.66 in and $1.98 out per million tokens.
 - **The README leads with [Simple PII](https://github.com/bigbraingoldfish/simple-pii)**, a data privacy tool Lullabeast built from idea to open-source release, with its build history. Six benchmark builds follow, each with its phases, time, cost and hidden-test score, and the page loads 8 MB of media instead of 82. The troubleshooting table moved to SETUP.md.
 - **The executor, reviewer, prd-creator and escalation agents default to DeepSeek V4.1 Flash 1214**, at the same $0.15/$0.60 per million tokens as 1017, which stays in the picker. Roles you set in `.env` or the dashboard keep their model.
 

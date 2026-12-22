@@ -264,8 +264,9 @@ class TestModelPricing:
     def test_shipped_set_is_the_picker(self):
         # X, 2026-12-15: each popular family keeps its latest two versions plus
         # its flash variant where OpenRouter lists one; DeepSeek's two are V4.1
-        # Flash 1214 and 1017, beside V4 Pro. A change here should be a
-        # deliberate picker decision, not drift.
+        # Flash 1214 and 1017, beside V4 Pro. X, 2026-12-21: Mistral joins with
+        # Mistral 5 Flash and Nano. A change here should be a deliberate picker
+        # decision, not drift.
         assert sorted(self._openrouter_models()) == [
             "deepseek/deepseek-v4-pro-0813",
             "deepseek/deepseek-v4.1-flash-1017",
@@ -273,6 +274,8 @@ class TestModelPricing:
             "minimax/minimax-m3",
             "minimax/minimax-m3.1-flash",
             "minimax/minimax-m4",
+            "mistralai/mistral-5-flash",
+            "mistralai/mistral-5-nano",
             "moonshotai/kimi-k3.1-pro",
             "qwen/qwen3.8-27b",
             "qwen/qwen3.8-flash",
